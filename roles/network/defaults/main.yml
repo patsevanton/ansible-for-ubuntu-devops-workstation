@@ -6,6 +6,17 @@ network_packages:
   - tcpdump
   - httpie
   - bind9-dnsutils
+  # dnsdiag — набор аудита DNS: dnsping (время ответа резолвера по UDP, TCP,
+  # DoT, DoH и DoQ), dnseval (сравнение списка резолверов по латентности и
+  # потерям) и dnstraceroute (путь запроса и детект перехвата). Ставим пакет
+  # Ubuntu: он тянет python3-dnspython, aioquic и httpx; версия 2.6 уже
+  # поддерживает --tls, --doh и --quic.
+  - dnsdiag
+  # knot-dnsutils — kdig и knsupdate из Knot DNS: современный dig с DoT/DoH
+  # (+tls, +https), JSON-выводом и диагностикой DNSSEC. Дополняет
+  # bind9-dnsutils: привычный dig остаётся, kdig нужен для TLS/HTTPS-запросов
+  # и машинного вывода.
+  - knot-dnsutils
   - telnet
   # tshark — CLI Wireshark (нужен termshark как зависимость для разбора PCAP).
   - tshark
@@ -654,6 +665,29 @@ network_binaries:
     url: "https://github.com/schollz/croc/releases/download/{tag}/croc_v{version}_Linux-64bit.tar.gz"
     archive: tar
     member: croc
+  # dnspyre — бенчмарк DNS-серверов: UDP/TCP/DoT/DoH/DoQ, конкурентность и
+  # длительность, гистограммы в терминале и графики (png/svg/pdf), JSON и CSV.
+  # Дополняет dnsdiag: тот меряет одиночные запросы, dnspyre — поведение
+  # резолвера под нагрузкой. Релиз — dnspyre_linux_amd64.tar.gz без версии в
+  # имени, бинарник dnspyre в корне.
+  - name: dnspyre
+    source: github
+    repo: Tantalor93/dnspyre
+    url: "https://github.com/Tantalor93/dnspyre/releases/download/{tag}/dnspyre_linux_amd64.tar.gz"
+    archive: tar
+    member: dnspyre
+  # dnslookup — минимальный DNS-клиент со всеми транспортами: plain UDP/TCP,
+  # DoH, DoT, DoQ и DNSCrypt. Нужен, чтобы одной командой проверить конкретный
+  # резолвер по протоколу (`dnslookup example.org tls://dns.adguard-dns.com`).
+  # Дополняет doggo и q: те дают читаемый вывод, dnslookup — выбор транспорта
+  # и DNSCrypt. Релиз — dnslookup-linux-amd64-v{version}.tar.gz, бинарник лежит
+  # в каталоге linux-amd64/.
+  - name: dnslookup
+    source: github
+    repo: ameshkov/dnslookup
+    url: "https://github.com/ameshkov/dnslookup/releases/download/{tag}/dnslookup-linux-amd64-v{version}.tar.gz"
+    archive: tar
+    member: linux-amd64/dnslookup
 
 # --- OmnySSH: графический SSH-менеджер (.deb из GitHub-релиза) --------------
 # GUI-версия того же движка, что и TUI omny: подключения, вкладки, метрики,

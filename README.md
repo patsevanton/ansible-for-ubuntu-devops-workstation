@@ -689,6 +689,7 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [tcpdump](https://github.com/the-tcpdump-group/tcpdump) — захват и разбор пакетов.
 - [httpie](https://github.com/httpie/cli) — человекочитаемый HTTP-клиент.
 - [dig (dnsutils)](https://github.com/isc-projects/bind9) — DNS-запросы.
+- [kdig (knot-dnsutils)](https://www.knot-dns.cz/) — современный dig: DoT/DoH (`+tls`, `+https`), JSON-вывод и диагностика DNSSEC.
 - [whois](https://github.com/rfc1036/whois) — регистратор, даты, NS и контакты домена или IP.
 - [quien](https://github.com/retlehs/quien) — whois и разведка по домену в одном TUI: WHOIS/RDAP, DNS, почта, TLS, SEO и стек; JSON-вывод для скриптов.
 - [godap](https://github.com/Macmod/godap) — LDAP-клиент в терминале: дерево каталога, поиск, просмотр и правка атрибутов.
@@ -719,6 +720,9 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [gai](https://github.com/casablanque-code/gai) — инспектор `getaddrinfo`: реальный путь разрешения имени.
 - [dnsglobe](https://github.com/514-labs/dnsglobe) — TUI-проверка распространения DNS-записи по публичным резолверам.
 - [dnspeep](https://github.com/jvns/dnspeep) — какие процессы шлют DNS-запросы: имя, тип, сервер, задержка и ответ.
+- [dnsdiag](https://github.com/farrokhi/dnsdiag) — аудит DNS: dnsping (время ответа резолвера по UDP/TCP/DoT/DoH/DoQ), dnseval (сравнение резолверов по латентности и потерям) и dnstraceroute (путь запроса, детект перехвата).
+- [dnspyre](https://github.com/Tantalor93/dnspyre) — бенчмарк DNS-серверов: UDP/TCP/DoT/DoH/DoQ, конкурентная нагрузка, гистограммы и графики в png/svg/pdf.
+- [dnslookup](https://github.com/ameshkov/dnslookup) — DNS-клиент со всеми транспортами: plain UDP/TCP, DoH, DoT, DoQ и DNSCrypt.
 - [bandwhich](https://github.com/imsnif/bandwhich) — трафик по процессам и соединениям.
 - [q](https://github.com/natesales/q) — DNS-клиент с DoH/DoT/DoQ/ODoH.
 - [xh](https://github.com/ducaale/xh) — быстрый HTTP-клиент, замена httpie.
