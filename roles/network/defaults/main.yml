@@ -720,15 +720,31 @@ sshx_url: "https://s3.amazonaws.com/sshx/sshx-x86_64-unknown-linux-musl.tar.gz"
 # mmdb-bin (network_packages).
 #
 # У апстрима имя файла содержит год и месяц (dbip-asn-lite-YYYY-MM.mmdb.gz),
-# стабильного «latest» нет. Поэтому база хранится за текущий месяц, прошлые
-# версии удаляются, а стабильный путь — симлинк dbip-asn-lite.mmdb на текущую
-# базу. Свежая база скачивается при первом прогоне в новом месяце.
+# стабильного «latest» нет, а база за новый месяц появляется с задержкой после
+# 1-го числа. Поэтому роль берёт последний опубликованный месяц: текущий, а
+# если его ещё нет — предыдущие (network_dbip_asn_lookback_months). База
+# хранится под месяцем публикации, прошлые версии удаляются, а стабильный путь
+# — симлинк dbip-asn-lite.mmdb на последнюю доступную базу.
 network_dbip_asn_install: true
 network_dbip_asn_dir: /usr/share/GeoIP
-network_dbip_asn_month: "{{ ansible_date_time.year }}-{{ '%02d' | format(ansible_date_time.month | int) }}"
+network_dbip_asn_base_url: https://download.db-ip.com/free
+network_dbip_asn_month: "{{ ansible_facts.date_time.year }}-{{ '%02d' | format(ansible_facts.date_time.month | int) }}"
+# Сколько предыдущих месяцев проверять, если база за текущий ещё не выложена.
+network_dbip_asn_lookback_months: 2
+# Кандидаты по убыванию: текущий месяц и N предыдущих (с переходом через год).
+network_dbip_asn_candidate_months: >-
+  {%- set year = ansible_facts.date_time.year | int -%}
+  {%- set month = ansible_facts.date_time.month | int -%}
+  {%- set months = [] -%}
+  {%- for back in range((network_dbip_asn_lookback_months | int) + 1) -%}
+  {%- set index = year * 12 + month - 1 - back -%}
+  {%- set _ = months.append('%04d-%02d' | format(index // 12, index % 12 + 1)) -%}
+  {%- endfor -%}
+  {{ months }}
 network_dbip_asn_file: "{{ network_dbip_asn_dir }}/dbip-asn-lite-{{ network_dbip_asn_month }}.mmdb"
+network_dbip_asn_active_file: "{{ network_dbip_asn_dir }}/dbip-asn-lite-{{ network_dbip_asn_active_month }}.mmdb"
 network_dbip_asn_link: "{{ network_dbip_asn_dir }}/dbip-asn-lite.mmdb"
-network_dbip_asn_url: "https://download.db-ip.com/free/dbip-asn-lite-{{ network_dbip_asn_month }}.mmdb.gz"
+network_dbip_asn_url: "{{ network_dbip_asn_base_url }}/dbip-asn-lite-{{ network_dbip_asn_active_month }}.mmdb.gz"
 
 # --- curl-impersonate: curl с браузерным TLS-отпечатком --------------------
 # Статический бинарник curl-impersonate (собран на BoringSSL) плюс обёртки

@@ -11,9 +11,11 @@
     state: present
 
 # База DB-IP ASN Lite — данные для mmdblookup, а не пакет: скачивается
-# отдельно. Файл у апстрима назван годом и месяцем, поэтому проверяем базу за
-# текущий месяц и обновляем её при первом прогоне в новом месяце; прошлые
-# версии удаляем, стабильный путь — симлинк dbip-asn-lite.mmdb.
+# отдельно. Файл у апстрима назван годом и месяцем, причём база за новый месяц
+# появляется с задержкой после 1-го числа. Поэтому роль ищет последний
+# опубликованный месяц (текущий, затем предыдущие) и обновляет базу, когда
+# выходит свежая версия; прошлые версии удаляем, стабильный путь — симлинк
+# dbip-asn-lite.mmdb на последнюю доступную базу.
 - name: Установить базу DB-IP ASN Lite для офлайн-поиска ASN
   when: network_dbip_asn_install | bool
   block:
@@ -29,42 +31,91 @@
         path: "{{ network_dbip_asn_file }}"
       register: network_dbip_asn_stat
 
+    - name: Проверить, за какие месяцы база DB-IP ASN Lite опубликована
+      ansible.builtin.uri:
+        url: "{{ network_dbip_asn_base_url }}/dbip-asn-lite-{{ item }}.mmdb.gz"
+        method: HEAD
+        status_code: [200, 404]
+      register: network_dbip_asn_probe
+      loop: "{{ network_dbip_asn_candidate_months }}"
+      when: not network_dbip_asn_stat.stat.exists
+      changed_when: false
+
+    - name: Собрать список опубликованных версий базы DB-IP ASN Lite
+      ansible.builtin.set_fact:
+        network_dbip_asn_published_months: >-
+          {{ network_dbip_asn_probe.results | default([])
+             | selectattr('status', 'defined')
+             | selectattr('status', 'equalto', 200)
+             | map(attribute='item') | list }}
+
+    - name: Выбрать последнюю опубликованную версию базы DB-IP ASN Lite
+      ansible.builtin.set_fact:
+        network_dbip_asn_active_month: >-
+          {{ network_dbip_asn_month if network_dbip_asn_stat.stat.exists
+             else network_dbip_asn_published_months | first }}
+      when: network_dbip_asn_stat.stat.exists
+            or (network_dbip_asn_published_months | length > 0)
+
+    - name: Предупредить, что база DB-IP ASN Lite пока не опубликована
+      ansible.builtin.debug:
+        msg: >-
+          База DB-IP ASN Lite ни за {{ network_dbip_asn_month }}, ни за
+          предыдущие месяцы ещё не опубликована — обновление пропущено.
+          Следующий прогон скачает её, когда апстрим выложит файл.
+      when: network_dbip_asn_active_month is not defined
+
+    - name: Проверить выбранную версию базы DB-IP ASN Lite
+      ansible.builtin.stat:
+        path: "{{ network_dbip_asn_active_file }}"
+      register: network_dbip_asn_active_stat
+      when: network_dbip_asn_active_month is defined
+
     - name: Скачать базу DB-IP ASN Lite
       become: true
       ansible.builtin.get_url:
         url: "{{ network_dbip_asn_url }}"
         dest: "{{ tmp_dir }}/dbip-asn-lite.mmdb.gz"
         mode: "0644"
-      when: not network_dbip_asn_stat.stat.exists
+      when:
+        - network_dbip_asn_active_month is defined
+        - not network_dbip_asn_active_stat.stat.exists
 
     - name: Распаковать базу DB-IP ASN Lite
       become: true
       ansible.builtin.command:
         cmd: "gunzip -f {{ tmp_dir }}/dbip-asn-lite.mmdb.gz"
-      when: not network_dbip_asn_stat.stat.exists
+      when:
+        - network_dbip_asn_active_month is defined
+        - not network_dbip_asn_active_stat.stat.exists
       changed_when: true
 
     - name: Положить базу DB-IP ASN Lite в каталог MMDB
       become: true
       ansible.builtin.copy:
         src: "{{ tmp_dir }}/dbip-asn-lite.mmdb"
-        dest: "{{ network_dbip_asn_file }}"
+        dest: "{{ network_dbip_asn_active_file }}"
         remote_src: true
         mode: "0644"
-      when: not network_dbip_asn_stat.stat.exists
+      when:
+        - network_dbip_asn_active_month is defined
+        - not network_dbip_asn_active_stat.stat.exists
 
-    - name: Обновить симлинк на текущую базу DB-IP ASN Lite
+    - name: Обновить симлинк на актуальную базу DB-IP ASN Lite
       become: true
       ansible.builtin.file:
-        src: "{{ network_dbip_asn_file }}"
+        src: "{{ network_dbip_asn_active_file }}"
         dest: "{{ network_dbip_asn_link }}"
         state: link
         force: true
+      when: network_dbip_asn_active_month is defined
 
     - name: Проверить, что база DB-IP ASN Lite читается
       ansible.builtin.command:
         cmd: "mmdblookup --file {{ network_dbip_asn_link }} --ip 8.8.8.8"
-      when: not ansible_check_mode
+      when:
+        - network_dbip_asn_active_month is defined
+        - not ansible_check_mode
       changed_when: false
 
     - name: Найти прошлые версии базы DB-IP ASN Lite
@@ -72,6 +123,7 @@
         paths: "{{ network_dbip_asn_dir }}"
         patterns: "dbip-asn-lite-*.mmdb"
       register: network_dbip_asn_versions
+      when: network_dbip_asn_active_month is defined
 
     - name: Удалить прошлые версии базы DB-IP ASN Lite
       become: true
@@ -80,7 +132,8 @@
         state: absent
       loop: >-
         {{ network_dbip_asn_versions.files | map(attribute='path')
-           | reject('equalto', network_dbip_asn_file) | list }}
+           | reject('equalto', network_dbip_asn_active_file) | list }}
+      when: network_dbip_asn_active_month is defined
 
 - name: Установить бинарники сетевой диагностики (актуальные версии)
   ansible.builtin.include_role:
