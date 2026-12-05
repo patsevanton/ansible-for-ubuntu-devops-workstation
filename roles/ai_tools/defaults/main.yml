@@ -303,7 +303,7 @@ ai_tools_github_debs:
     install: "{{ orca_install }}"
   - pkg: muxin
     repo: LumaryLabsLLC/muxin
-    asset: "Muxin_{version}_linux-x86_64.deb"
+    asset: "Muxin-{version}-linux-x86_64.deb"
     install: "{{ muxin_install }}"
   - pkg: maestro
     repo: RunMaestro/Maestro
