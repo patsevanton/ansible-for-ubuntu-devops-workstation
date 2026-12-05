@@ -1,0 +1,112 @@
+---
+# ============================================================================
+# pitwall — терминал для coding-агентов (tar.gz из GitHub-релиза).
+#
+# Релиз — pitwall_linux_{arch}.tar.gz с бинарником `pitwall`, `pitwall.desktop`
+# и `pitwall.svg`. Версия не фиксируется: тег берётся из редиректа
+# releases/latest (без GitHub API), sha256 — из checksums.txt того же релиза.
+#
+# Идемпотентность: если {{ pitwall_bin }} уже есть — ничего не качаем.
+# Обновление — удалить бинарник и запустить плейбук снова.
+# Интеграции с агентами (`pitwall hooks install`) остаются ручным шагом.
+# ============================================================================
+
+- name: Проверить, установлен ли pitwall
+  ansible.builtin.stat:
+    path: "{{ pitwall_bin }}"
+  register: pitwall_stat
+
+- name: Установить pitwall
+  when: not pitwall_stat.stat.exists
+  block:
+    - name: Узнать тег последнего релиза pitwall
+      ansible.builtin.uri:
+        url: "https://github.com/{{ pitwall_repo }}/releases/latest"
+        follow_redirects: none
+        status_code: [301, 302, 303, 307, 308]
+        headers:
+          User-Agent: "{{ http_user_agent }}"
+      register: pitwall_release
+      changed_when: false
+
+    - name: Определить тег и имя архива pitwall
+      ansible.builtin.set_fact:
+        pitwall_tag: "{{ pitwall_release.location | regex_replace('^.*/releases/tag/', '') }}"
+        pitwall_asset: "pitwall_linux_{{ pitwall_arch }}.tar.gz"
+
+    - name: Создать каталог для загрузки pitwall
+      become: true
+      ansible.builtin.file:
+        path: "{{ pitwall_tmp_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Скачать архив и checksums pitwall
+      become: true
+      ansible.builtin.get_url:
+        url: >-
+          https://github.com/{{ pitwall_repo }}/releases/download/{{ pitwall_tag }}/{{ item }}
+        dest: "{{ pitwall_tmp_dir }}/{{ item }}"
+        mode: "0644"
+        force: true
+      loop:
+        - "{{ pitwall_asset }}"
+        - checksums.txt
+
+    - name: Проверить sha256 архива pitwall
+      ansible.builtin.shell:
+        cmd: >-
+          set -o pipefail;
+          want=$(awk -v n={{ pitwall_asset }} '$2 == n || $2 == "*" n { print $1 }'
+          {{ pitwall_tmp_dir }}/checksums.txt);
+          got=$(sha256sum {{ pitwall_tmp_dir }}/{{ pitwall_asset }} | cut -d' ' -f1);
+          test -n "$want" && test "$want" = "$got"
+        executable: /bin/bash
+      changed_when: false
+
+    - name: Распаковать pitwall
+      become: true
+      ansible.builtin.unarchive:
+        src: "{{ pitwall_tmp_dir }}/{{ pitwall_asset }}"
+        dest: "{{ pitwall_tmp_dir }}"
+        remote_src: true
+
+    - name: Установить бинарник pitwall
+      become: true
+      ansible.builtin.copy:
+        src: "{{ pitwall_tmp_dir }}/pitwall"
+        dest: "{{ pitwall_bin }}"
+        mode: "0755"
+        remote_src: true
+
+    - name: Установить ярлык pitwall
+      become: true
+      ansible.builtin.copy:
+        src: "{{ pitwall_tmp_dir }}/pitwall.desktop"
+        dest: "{{ pitwall_desktop_file }}"
+        mode: "0644"
+        remote_src: true
+
+    - name: Установить иконку pitwall
+      become: true
+      ansible.builtin.copy:
+        src: "{{ pitwall_tmp_dir }}/pitwall.svg"
+        dest: "{{ pitwall_icon_file }}"
+        mode: "0644"
+        remote_src: true
+
+    - name: Обновить базу ярлыков и кэш иконок после установки pitwall
+      become: true
+      ansible.builtin.command:
+        cmd: "{{ item }}"
+      loop:
+        - update-desktop-database -q /usr/share/applications
+        - gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor
+      changed_when: false
+      failed_when: false
+  always:
+    - name: Удалить временные файлы pitwall
+      become: true
+      ansible.builtin.file:
+        path: "{{ pitwall_tmp_dir }}"
+        state: absent

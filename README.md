@@ -799,7 +799,10 @@ dotenvx run -- npm start   # запускает команду с расшифр
 
 ### ai_tools
 
-- [herdr](https://github.com/herdrdev/herdr) — TUI-оболочка для сессий и панелей coding-агентов.
+- [herdr-app](https://github.com/herdrdev/herdr-app) — GUI-оболочка для терминалов и панелей coding-агентов (вместе с herdr-core).
+- [pitwall](https://github.com/quanticstudios/pitwall) — терминал для coding-агентов: worktree на задачу, статус, PR/CI и кросс-агентная оркестрация.
+- [muxin](https://github.com/LumaryLabsLLC/muxin) — GUI-хаб над машинами и агентами: сессии, box-контейнеры, файлы, GitHub и runners, MCP.
+- [Maestro](https://github.com/RunMaestro/Maestro) — GUI-оркестратор batch-сессий coding-агентов.
 - [rtk](https://github.com/rtk-ai/rtk) — прокси, который сжимает и фильтрует вывод перед отправкой в контекст LLM.
 - [abtop](https://github.com/graykode/abtop) — монитор сессий coding-агентов: токены, контекст, лимиты и порты.
 - [moli](https://github.com/lexmount/moli) — headless-браузер для агентов на Rust: Markdown, semantic tree и скриншоты, CDP, WebDriver Classic/BiDi.
@@ -2193,11 +2196,17 @@ kubebox --server 127.0.0.1:8080             # веб-режим на localhost
 
 ## pitwall — терминал для coding-агентов
 
-pitwall в плейбук пока не ставится: решение не принято. Блокер снят — issue о
-вводе русских букв закрыт 2026-10-19, фикс вышел в `v0.1.0-beta.12`
-(<https://github.com/quanticstudios/pitwall/issues/127>). Нужен ли он при
-наличии вкладок opencode 2 и `herdr`, разбирается в разделе 6
-[`TODO-opencode-orchestration.md`](TODO-opencode-orchestration.md).
+pitwall ставится ролью `ai_tools` (флаг `pitwall_install`, по умолчанию
+включён): tar.gz последнего релиза с бинарником, `.desktop` и иконкой.
+Блокер снят — issue о вводе русских букв закрыт 2026-10-19, фикс вышел в
+`v0.1.0-beta.12`
+(<https://github.com/quanticstudios/pitwall/issues/127>).
+
+`pitwall hooks install` роль не запускает: команда пишет хуки в
+`~/.claude/settings.json`, `~/.codex/hooks.json` и плагин
+`~/.config/opencode/plugins/pitwall.js`, то есть меняет конфиги других
+агентов. Включить интеграцию можно вручную после установки, когда решено
+доверять хукам в конкретных агентах.
 
 Полный список утилит, которые плейбук сознательно не ставит (с причинами и
 ссылками на issue) — в [`not-install.md`](not-install.md). Кандидаты, которые
@@ -2224,22 +2233,44 @@ playbook'ов (почему и как поставить в конкретном
 
 ---
 
-## herdr, rtk, ocr, sentry, mcpc, opencode-mem, stealth-browser-mcp, T3 Code, Caprock, Ouroboros, Orca и Claude-BugHunter — инструменты для AI-агентов
+## herdr-app, pitwall, muxin, Maestro, rtk, ocr, sentry, mcpc, opencode-mem, stealth-browser-mcp, T3 Code, Caprock, Ouroboros, Orca и Claude-BugHunter — инструменты для AI-агентов
 
 Роль `ai_tools` ставит CLI, усиливающие coding-агентов (opencode и др.),
 локальную память, MCP-сервер браузера и Google Chrome, stealth-браузер,
-приложения T3 Code, Caprock, Ouroboros и Orca, а также навыки bug bounty
-и CLI `cbh`. Бинарники кладутся в
+GUI-приложения herdr-app, pitwall, muxin, Maestro, T3 Code, Caprock,
+Ouroboros и Orca, а также навыки bug bounty и CLI `cbh`. Бинарники кладутся в
 `/usr/local/bin/` через роль `binaries` (версия — актуальная на момент
 запуска), `mcpc` — npm-пакетом в тот же каталог, pipx-пакеты — в изолированное
-окружение. Плагин памяти **opencode-mem** бинарника не ставит: npm-пакет
-качает сам opencode, роль регистрирует пакет в глобальном конфиге, кладёт его
-настройки и заранее скачивает модель эмбеддингов.
+окружение, herdr-app — в `~/.local/share/herdr-app` (`herdr-core` и `hc` —
+в `~/.local/bin`). Плагин памяти **opencode-mem** бинарника не ставит:
+npm-пакет качает сам opencode, роль регистрирует пакет в глобальном конфиге,
+кладёт его настройки и заранее скачивает модель эмбеддингов.
 
-- **herdr** (`herdrdev/herdr`) — TUI-оболочка поверх терминала: управляет
-  сессиями/панелями/вкладками coding-агентов, показывает их состояние
-  (работает / ждёт ввода / заблокирован), умеет удалённые машины по SSH и
-  самообновление (`herdr update`). Одиночный статический бинарник.
+- **herdr-app** (`herdrdev/herdr-app`) — графическая оболочка над
+  `herdr-core` (`hc`): окно со spaces/tabs/terminals, состояние агентов
+  (работает / ждёт ввода / заблокирован), удалённые машины по SSH. Терминалы
+  держит ядро, поэтому они переживают закрытие окна. Ставится с
+  `releases.herdr.dev` по манифесту: приложение — в
+  `~/.local/share/herdr-app`, симлинк `~/.local/bin/herdr-app`, ядро —
+  `~/.local/bin/herdr-core` и алиас `hc`. Консольный `herdr` больше не
+  ставится: плейбук удаляет его бинарник, конфиг `~/.config/herdr` и
+  интеграцию с opencode.
+- **pitwall** (`quanticstudios/pitwall`) — отдельное окно с вкладками и
+  панелями для coding-агентов: worktree на задачу, PR/CI в строке вкладки,
+  команды `pitwall new/wait/send` для кросс-агентной оркестрации. Ставится
+  tar.gz из GitHub-релиза в `/usr/local/bin/pitwall`, ярлык и иконка — в
+  `/usr/share`. Интеграцию с агентами (`pitwall hooks install`, пишет хуки в
+  Claude Code, Codex и плагин opencode) роль не включает — это ручной шаг.
+- **muxin** (`LumaryLabsLLC/muxin`) — одно окно на все машины: агентские
+  сессии (opencode, Claude Code, Codex и др.), box-контейнеры, файлы и буфер
+  обмена, живые десктопы, GitHub, self-hosted runners и health. Все
+  возможности доступны как MCP-сервер (`muxin mcp`) и команды с `--json`.
+  Ставится официальным .deb (пакет `muxin`, симлинк `/usr/bin/muxin`).
+- **Maestro** (`RunMaestro/Maestro`) — GUI-оркестратор batch-сессий
+  coding-агентов: pass-through к провайдеру, поэтому MCP, skills,
+  permissions и авторизация работают так же, как при прямом запуске агента.
+  Ставится официальным .deb (пакет `maestro`, `/opt/Maestro`, симлинк
+  `/usr/bin/maestro`).
 - **rtk** (`rtk-ai/rtk`) — прокси-обёртка над утилитами (`rtk git`, `rtk ls`,
   `rtk kubectl`, …): сжимает и фильтрует вывод (логи, diff, таблицы), прежде
   чем он попадёт в контекст LLM.
@@ -2283,7 +2314,9 @@ playbook'ов (почему и как поставить в конкретном
   Chromium и `humanize=True`. Ставится pipx-пакетом `cloakbrowser`.
 
 ```bash
-herdr --version
+herdr-app --version
+herdr-core --version         # то же, что hc --version
+pitwall --version
 rtk --version
 ocr version
 sentry --version
@@ -2671,10 +2704,6 @@ cloakbrowser login          # привязать лицензионный клю
 
 ### Конфиги
 
-- **herdr** — копируется статичный `roles/ai_tools/files/herdr/config.toml`
-  в `~/.config/herdr/config.toml`: отключён first-run onboarding
-  (`onboarding = false`) и тосты идут через сам herdr
-  (`[ui.toast] delivery = "herdr"`). Телеметрии у herdr в конфиге нет.
 - **rtk** — генерируется динамически, без хранения готового TOML в `files/`
   (схема конфига может меняться между версиями): если `~/.config/rtk/config.toml`
   нет, запускается `rtk config --create` (актуальный дефолт), затем всегда
@@ -2688,12 +2717,9 @@ cloakbrowser login          # привязать лицензионный клю
 
 ### Интеграции с opencode
 
-Роль `ai_tools` устанавливает три интеграции (каталог `~/.config/opencode/`
+Роль `ai_tools` устанавливает две интеграции (каталог `~/.config/opencode/`
 на этот момент уже создан ролью `opencode`):
 
-- **herdr** — `herdr integration install opencode` кладёт в
-  `~/.config/opencode/`: `plugins/herdr-agent-state.js` (состояние агента по
-  unix-сокету), `herdr-tui-session.js`, `tui.jsonc` и `herdr-opencode/tui.js`.
 - **rtk** — `rtk init -g --opencode --no-patch` кладёт `plugins/rtk.ts`:
   перехватывает `tool.execute.before` для команд bash/shell и переписывает их
   через `rtk hook opencode` (движок переписывания — в самом rtk).
@@ -2705,6 +2731,11 @@ cloakbrowser login          # привязать лицензионный клю
 Все эти команды идемпотентны (перезаписывают свои файлы тем же содержимым, а
 `plugin add` на повторном прогоне печатает «already configured») и не
 запрашивают подтверждения без TTY.
+
+**pitwall** подключается вручную: `pitwall hooks install` кладёт
+`plugins/pitwall.js` и `plugins/pitwall/tui.js`, а также хуки в
+`~/.claude/settings.json` и `~/.codex/hooks.json`. Роль этот шаг не выполняет,
+чтобы не менять конфиги других агентов без явного согласия.
 
 `rtk init -g --opencode` помимо плагина создаёт побочные файлы для Claude Code
 (`~/.claude/CLAUDE.md`, `~/.claude/RTK.md`) и пустой шаблон

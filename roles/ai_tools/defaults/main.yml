@@ -2,8 +2,13 @@
 # ============================================================================
 # Роль ai-tools: CLI-инструменты, усиливающие AI-агентов (opencode и др.).
 #
-# herdr — TUI-оболочка поверх терминала: управляет сессиями/панелями/вкладками
-#         coding-агентов. Одиночный статический бинарник (без архива).
+# herdr-app — GUI-оболочка над herdr-core: сессии/панели/вкладки coding-агентов
+#             в отдельном окне, состояние агентов, удалённые машины по SSH.
+# pitwall   — терминал для coding-агентов: worktree на задачу, PR/CI в строке
+#             вкладки, кросс-агентная оркестрация.
+# muxin     — GUI-хаб над машинами: агентские сессии, box-контейнеры, файлы,
+#             GitHub и self-hosted runners, MCP-сервер.
+# Maestro   — GUI-оркестратор batch-сессий coding-агентов (pass-through).
 # rtk   — прокси-обёртка над утилитами: сжимает и фильтрует вывод (логи, diff,
 #         таблицы), прежде чем он попадёт в контекст LLM.
 # mcpc  — клиент MCP: подключение к серверу и вызов его tools/resources из
@@ -13,21 +18,20 @@
 # opencode-mem — локальная память для opencode (Turso/libSQL + векторный поиск).
 # CloakBrowser — stealth-Chromium как drop-in замена Playwright/Puppeteer.
 #
-# herdr, rtk, ocr и kaeru-mcp ставятся в {{ bin_dir }} через роль binaries
+# rtk, ocr и kaeru-mcp ставятся в {{ bin_dir }} через роль binaries
 # (версия — актуальная на момент запуска, без GitHub API — через редирект
 # releases/latest), mcpc — npm-пакетом в тот же каталог, cloakbrowser —
-# pipx-пакетом в ~/.local/bin.
+# pipx-пакетом в ~/.local/bin. herdr-app ставится в ~/.local/share/herdr-app
+# (симлинк и herdr-core — в ~/.local/bin), pitwall — в {{ bin_dir }}, muxin и
+# Maestro — официальными .deb через роль github_deb.
 #
 # Интеграции с opencode:
-#   herdr integration install opencode — herdr-agent-state.js, herdr-tui-session.js,
-#                                         tui.jsonc, herdr-opencode/tui.js.
 #   rtk init -g --opencode                — plugins/rtk.ts (перехват tool.execute.before).
 #   opencode plugin add <package>         — opencode-mem в массиве plugins
 #                                         opencode.jsonc; npm-пакет качает сам opencode.
+#   pitwall hooks install                 — плагин opencode (вручную, см. pitwall_install).
 #
 # Конфиги:
-#   herdr — статичный files/herdr/config.toml (onboarding выключен, тосты
-#           через сам herdr; телеметрии у herdr в конфиге нет).
 #   opencode-mem — статичный files/opencode-mem.jsonc: многоязычная модель
 #           эмбеддингов (bge-m3, q8) и порог по смешанной оценке, см. блок
 #           opencode_mem_* ниже.
@@ -37,8 +41,6 @@
 #           согласия (consent: no). Файл не храним в files/, чтобы не
 #           захардкодить устаревшую схему.
 # ============================================================================
-herdr_config_dir: "{{ home_dir }}/.config/herdr"
-herdr_config_file: "{{ herdr_config_dir }}/config.toml"
 rtk_config_dir: "{{ home_dir }}/.config/rtk"
 rtk_config_file: "{{ rtk_config_dir }}/config.toml"
 # Каталог плагинов opencode — сюда интеграции кладут свои файлы
@@ -54,11 +56,6 @@ rtk_claude_side_effects:
   - "{{ rtk_filters_file }}"
 
 ai_tools_binaries:
-  - name: herdr
-    source: github
-    repo: herdrdev/herdr
-    url: "https://github.com/herdrdev/herdr/releases/download/{tag}/herdr-linux-x86_64"
-    archive: none
   - name: rtk
     source: github
     repo: rtk-ai/rtk
@@ -198,6 +195,76 @@ caprock_bin: /usr/bin/caprock
 caprock_deb_url: "https://github.com/{{ caprock_repo }}/releases/latest/download/Caprock-Linux.deb"
 caprock_deb_dir: "{{ tmp_dir }}/caprock"
 
+# --- pitwall: терминал для coding-агентов (tar.gz) ---------------------------
+# pitwall — отдельное окно с вкладками и панелями для coding-агентов
+# (opencode, Claude Code, Codex и др.): состояние «работает / ждёт ввода»,
+# worktree на задачу, PR/CI в строке вкладки, команды `pitwall new/wait/send`
+# для кросс-агентной оркестрации. Релиз — tar.gz с бинарником, `pitwall.desktop`
+# и `pitwall.svg`; ставится в {{ bin_dir }}, ярлык и иконка — в системные
+# каталоги. Версия не фиксируется: тег берётся из редиректа releases/latest,
+# архив сверяется с checksums.txt из того же релиза.
+#
+# `pitwall hooks install` роль не запускает: команда пишет хуки в ~/.claude,
+# ~/.codex и плагин ~/.config/opencode/plugins/pitwall.js. Это меняет чужие
+# конфиги и требует доверия хукам в самих агентах, поэтому шаг остаётся
+# ручным (см. README). Без него приложение работает, но не видит сессии.
+#
+# Идемпотентность: если {{ pitwall_bin }} уже есть — ничего не делаем.
+# Обновление — удалить бинарник и запустить плейбук снова.
+pitwall_install: true
+pitwall_repo: quanticstudios/pitwall
+pitwall_bin: "{{ bin_dir }}/pitwall"
+pitwall_arch: "{{ 'amd64' if ansible_facts['architecture'] in ['x86_64', 'amd64'] else 'arm64' }}"
+pitwall_tmp_dir: "{{ tmp_dir }}/pitwall"
+pitwall_desktop_file: /usr/share/applications/pitwall.desktop
+pitwall_icon_file: /usr/share/icons/hicolor/scalable/apps/pitwall.svg
+
+# --- herdr-app и herdr-core: GUI-оболочка над терминалами агентов ------------
+# herdr-app — графическая замена консольного herdr (он больше не ставится):
+# окно со spaces/tabs/terminals, состояние агентов, удалённые машины по SSH.
+# Терминалы держит herdr-core (`hc`): они переживают закрытие окна. Оба
+# ставятся с releases.herdr.dev: манифест latest.json даёт версию, ссылку и
+# sha256, поэтому GitHub API не нужен.
+#
+# Раскладка как у официального install.sh: приложение — в
+# ~/.local/share/herdr-app (симлинк ~/.local/bin/herdr-app, ярлык и иконка в
+# ~/.local/share/applications и ~/.local/share/icons), herdr-core — в
+# ~/.local/bin/herdr-core, рядом алиас `hc` (если имя свободно). Данные
+# приложения лежат отдельно, в ~/.config/herdr-app, и обновлением не
+# затрагиваются.
+#
+# Идемпотентность: ставим, только если файла нет (или задан app_update=true).
+# Дальше herdr-app обновляет себя и ядро сам.
+herdr_app_install: true
+herdr_app_manifest_url: https://releases.herdr.dev/app/latest.json
+herdr_core_manifest_url: https://releases.herdr.dev/core/latest.json
+herdr_app_data_dir: "{{ home_dir }}/.local/share/herdr-app"
+herdr_app_bin: "{{ pipx_bin_dir }}/herdr-app"
+herdr_core_bin: "{{ pipx_bin_dir }}/herdr-core"
+herdr_core_alias: "{{ pipx_bin_dir }}/hc"
+herdr_app_applications_dir: "{{ home_dir }}/.local/share/applications"
+herdr_app_icons_dir: "{{ home_dir }}/.local/share/icons/hicolor/scalable/apps"
+herdr_tmp_dir: "{{ tmp_dir }}/herdr"
+
+# --- muxin: GUI-хаб над машинами и агентами (.deb) ---------------------------
+# muxin — одно окно на все машины: агентские сессии (opencode, Claude Code,
+# Codex и др.) в настоящем терминале, box-контейнеры для автономной работы,
+# файлы и буфер обмена, живые десктопы, GitHub, self-hosted runners и health.
+# Все возможности доступны как MCP-сервер (`muxin mcp`) и команды с `--json`.
+# Ставится официальным .deb (Muxin-{version}-linux-x86_64.deb, пакет muxin):
+# симлинк /usr/bin/muxin, ярлык и иконки, зависимости (libxkbcommon, Vulkan)
+# подтягивает apt. Не нужен — muxin_install: false.
+muxin_install: true
+
+# --- Maestro: GUI-оркестратор batch-сессий агентов (.deb) --------------------
+# Maestro превращает очередь задач в batch-сессии coding-агентов: pass-through
+# к провайдеру, поэтому MCP, skills, permissions и авторизация работают так же,
+# как при прямом запуске агента. Ставится официальным .deb
+# (maestro-{version}-amd64.deb, пакет maestro): /opt/Maestro, симлинк
+# /usr/bin/maestro, ярлык, AppArmor-профиль; зависимости Electron подтягивает
+# apt. Не нужен — maestro_install: false.
+maestro_install: true
+
 # --- Ouroboros: AI-агент с десктопом, CLI и web-интерфейсом (.deb) -----------
 # Самомодифицирующийся general-purpose агент: помнит контекст между задачами и
 # перезапусками, ведёт рой суб-агентов, работает с внешними проектами, отдаёт
@@ -227,13 +294,21 @@ ouroboros_deb_dir: "{{ tmp_dir }}/ouroboros"
 orca_install: true
 orca_bin: /opt/Orca/orca-ide
 
-# Одиночные .deb из GitHub-релизов в этой роли: пока только Orca.
+# Одиночные .deb из GitHub-релизов в этой роли: Orca, muxin и Maestro.
 # Поля элемента — как у роли github_deb (pkg, repo, asset, install).
 ai_tools_github_debs:
   - pkg: orca-ide
     repo: stablyai/orca
     asset: "orca-ide_{version}_amd64.deb"
     install: "{{ orca_install }}"
+  - pkg: muxin
+    repo: LumaryLabsLLC/muxin
+    asset: "Muxin_{version}_linux-x86_64.deb"
+    install: "{{ muxin_install }}"
+  - pkg: maestro
+    repo: RunMaestro/Maestro
+    asset: "maestro_{version}_amd64.deb"
+    install: "{{ maestro_install }}"
 
 # --- Claude-BugHunter: навыки bug bounty и red team --------------------------
 # Набор из 85 навыков для внешнего red team и bug bounty: recon и скоуп,
