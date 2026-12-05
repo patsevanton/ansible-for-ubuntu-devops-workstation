@@ -139,7 +139,9 @@
         - "protoc --version"
         - "mvn --version"
         - "{{ bin_dir }}/opencode --version"
-        - "{{ bin_dir }}/herdr --version"
+        - "{{ bin_dir }}/pitwall --version"
+        - "{{ pipx_bin_dir }}/herdr-app --version"
+        - "{{ pipx_bin_dir }}/herdr-core --version"
         - "{{ bin_dir }}/rtk --version"
         - "{{ bin_dir }}/ocr version"
         - "/usr/bin/google-chrome --version"
@@ -651,6 +653,12 @@
           enabled: "{{ cloakbrowser_install | default(true) }}"
         - path: "{{ orca_bin }}"
           enabled: "{{ orca_install | default(true) }}"
+        # muxin и Maestro — GUI на Electron/GPUI: --version открыл бы окно,
+        # поэтому проверяем симлинк, который кладёт .deb.
+        - path: /usr/bin/muxin
+          enabled: "{{ muxin_install | default(true) }}"
+        - path: /usr/bin/maestro
+          enabled: "{{ maestro_install | default(true) }}"
       loop_control:
         label: "{{ item.path }}"
       when: item.enabled | bool
@@ -704,52 +712,40 @@
         label: "{{ item }}"
       when: dast_evomaster_install | default(false) | bool
 
-    # --- Удаление pitwall ----------------------------------------------------
-    # pitwall не используется (issue о вводе русских букв:
-    # https://github.com/quanticstudios/pitwall/issues/127). Удаляем бинарник,
-    # ярлык, иконку, конфиг и состояние, чтобы не плодить мёртвый инструмент.
-    - name: Остановить демон pitwall, если запущен
-      ansible.builtin.command: "{{ bin_dir }}/pitwall daemon stop"
-      register: pitwall_daemon_stop
+    # --- Удаление консольного herdr ------------------------------------------
+    # Ему на смену пришли herdr-app и herdr-core (роль ai_tools): консольный
+    # herdr больше не ставится. Сначала снимаем его интеграцию с opencode —
+    # команда сама убирает записи плагинов из tui.jsonc/tui.json/cli.json,
+    # затем удаляем бинарник, конфиг и оставшиеся файлы плагинов.
+    - name: Проверить, установлен ли консольный herdr
+      ansible.builtin.stat:
+        path: "{{ bin_dir }}/herdr"
+      register: herdr_cli_stat
+
+    - name: Удалить интеграцию консольного herdr из opencode
+      ansible.builtin.command:
+        cmd: "{{ bin_dir }}/herdr integration uninstall opencode"
+      when: herdr_cli_stat.stat.exists
       changed_when: false
       failed_when: false
 
-    - name: Удалить файлы pitwall
+    - name: Удалить бинарник консольного herdr
       become: true
+      ansible.builtin.file:
+        path: "{{ bin_dir }}/herdr"
+        state: absent
+
+    - name: Удалить конфиг и файлы интеграции консольного herdr
       ansible.builtin.file:
         path: "{{ item }}"
         state: absent
       loop:
-        - "{{ bin_dir }}/pitwall"
-        - /usr/share/applications/pitwall.desktop
-        - /usr/share/icons/hicolor/scalable/apps/pitwall.svg
-        - /usr/share/icons/hicolor/scalable/apps/pitwall.png
-        - /usr/share/icons/hicolor/48x48/apps/pitwall.png
-        - /usr/share/icons/hicolor/256x256/apps/pitwall.png
+        - "{{ home_dir }}/.config/herdr"
+        - "{{ home_dir }}/.config/opencode/plugins/herdr-agent-state.js"
+        - "{{ home_dir }}/.config/opencode/plugins/herdr-tui-session.js"
+        - "{{ home_dir }}/.config/opencode/herdr-opencode"
       loop_control:
         label: "{{ item }}"
-
-    - name: Удалить каталоги конфига и состояния pitwall
-      ansible.builtin.file:
-        path: "{{ item }}"
-        state: absent
-      loop:
-        - "{{ home_dir }}/.config/pitwall"
-        - "{{ home_dir }}/.local/state/pitwall"
-      loop_control:
-        label: "{{ item }}"
-
-    - name: Удалить сокет pitwall из XDG_RUNTIME_DIR
-      ansible.builtin.file:
-        path: "{{ ansible_facts['env'].get('XDG_RUNTIME_DIR', '') }}/pitwall"
-        state: absent
-      when: ansible_facts['env'].get('XDG_RUNTIME_DIR', '') | length > 0
-
-    - name: Обновить кэш иконок после удаления pitwall
-      become: true
-      ansible.builtin.command: gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor
-      changed_when: false
-      failed_when: false
 
     # --- Удаление утилит, от которых отказались -----------------------------
     # Причина отказов — в not-install.md: VictoriaMetrics (кроме

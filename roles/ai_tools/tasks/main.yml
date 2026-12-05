@@ -1,13 +1,13 @@
 ---
 # ============================================================================
-# Роль ai_tools: herdr, rtk, ocr, sentry, mcpc, kaeru, opencode-mem,
-# stealth-browser-mcp, CloakBrowser, T3 Code, Caprock, Ouroboros, Orca и
-# Claude-BugHunter (усиление AI-агентов). Ставит бинарники, pipx-пакеты,
-# конфиги, приложения T3 Code, Caprock, Ouroboros и Orca, навыки и CLI bug
-# bounty, интеграции с opencode.
+# Роль ai_tools: rtk, ocr, sentry, mcpc, kaeru, opencode-mem,
+# stealth-browser-mcp, CloakBrowser, T3 Code, Caprock, pitwall, herdr-app,
+# muxin, Maestro, Ouroboros, Orca и Claude-BugHunter (усиление AI-агентов).
+# Ставит бинарники, pipx-пакеты, конфиги, приложения, навыки и CLI bug bounty,
+# интеграции с opencode.
 # ============================================================================
 
-- name: Установить бинарники ai_tools (herdr, rtk, ocr и kaeru-mcp)
+- name: Установить бинарники ai_tools (rtk, ocr и kaeru-mcp)
   ansible.builtin.include_role:
     name: binaries
   vars:
@@ -76,14 +76,25 @@
     file: caprock.yml
   when: caprock_install
 
+- name: Установить pitwall (терминал для coding-агентов)
+  ansible.builtin.include_tasks:
+    file: pitwall.yml
+  when: pitwall_install
+
+- name: Установить herdr-app и herdr-core (GUI-оболочка над терминалами агентов)
+  ansible.builtin.include_tasks:
+    file: herdr-app.yml
+  when: herdr_app_install
+
 - name: Установить Ouroboros (AI-агент с десктопом и CLI, .deb)
   ansible.builtin.include_tasks:
     file: ouroboros.yml
   when: ouroboros_install
 
-# Orca — десктопный IDE к флоту агентов. Ставится и обновляется ролью
-# github_deb: версия из releases/latest сравнивается с установленной в dpkg.
-- name: Установить Orca (IDE для параллельной работы агентов, .deb)
+# Orca, muxin и Maestro — десктопные приложения из GitHub-релизов. Ставятся и
+# обновляются ролью github_deb: версия из releases/latest сравнивается с
+# установленной в dpkg.
+- name: Установить Orca, muxin и Maestro (GUI-приложения, .deb)
   ansible.builtin.include_role:
     name: github_deb
   vars:
@@ -122,37 +133,15 @@
     cmd: "{{ bin_dir }}/rtk telemetry disable"
   changed_when: false
 
-- name: Создать каталог конфига herdr
-  ansible.builtin.file:
-    path: "{{ herdr_config_dir }}"
-    state: directory
-    mode: "0755"
-
-- name: Положить конфиг herdr
-  ansible.builtin.copy:
-    src: herdr/config.toml
-    dest: "{{ herdr_config_file }}"
-    mode: "0644"
-
 # --- Интеграции с opencode ------------------------------------------------
-# Обе пишут файлы в ~/.config/opencode/ (plugins/ + корень), поэтому идут
-# после роли opencode. Команды идемпотентны и не запрашивают подтверждения
-# без TTY (проверено). Каталог создаёт роль opencode, здесь — на всякий случай.
+# rtk пишет файлы в ~/.config/opencode/plugins/, поэтому задача идёт после
+# роли opencode. Команда идемпотентна и не запрашивает подтверждения без TTY
+# (проверено). Каталог создаёт роль opencode, здесь — на всякий случай.
 - name: Создать каталог плагинов opencode
   ansible.builtin.file:
     path: "{{ opencode_plugins_dir }}"
     state: directory
     mode: "0755"
-
-# herdr integration install opencode создаёт plugins/herdr-agent-state.js,
-# herdr-tui-session.js, tui.jsonc и herdr-opencode/tui.js (v13).
-- name: Установить интеграцию herdr в opencode
-  ansible.builtin.command:
-    cmd: "{{ bin_dir }}/herdr integration install opencode"
-  changed_when: false
-  register: herdr_integration
-  failed_when:
-    - herdr_integration.rc != 0
 
 # rtk init -g --opencode создаёт plugins/rtk.ts, но помимо него — побочные
 # файлы для Claude Code (~/.claude/CLAUDE.md, ~/.claude/RTK.md) и пустой

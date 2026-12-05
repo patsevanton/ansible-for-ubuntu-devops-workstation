@@ -1,0 +1,231 @@
+---
+# ============================================================================
+# herdr-app и herdr-core — GUI-оболочка над терминалами coding-агентов.
+#
+# Ставится с releases.herdr.dev по манифестам latest.json: оттуда берутся
+# версия, ссылка на tar.gz и sha256, поэтому GitHub API не нужен. Раскладка
+# повторяет официальный install.sh:
+#   ~/.local/share/herdr-app/            — приложение (бинарник, svg, лицензии)
+#   ~/.local/bin/herdr-app               — симлинк на приложение
+#   ~/.local/bin/herdr-core              — ядро (держит терминалы)
+#   ~/.local/bin/hc                      — алиас ядра, если имя свободно
+#   ~/.local/share/applications, icons   — ярлык и иконка
+# Данные приложения (~/.config/herdr-app) не трогаем.
+#
+# Идемпотентность: ставим только отсутствующие компоненты. При
+# -e app_update=true переустанавливаем оба. Дальше herdr-app обновляет себя
+# и ядро сам.
+# ============================================================================
+
+- name: Определить платформу herdr-app и herdr-core
+  ansible.builtin.set_fact:
+    herdr_target: >-
+      {{ 'linux-x86_64' if ansible_facts['architecture'] in ['x86_64', 'amd64']
+         else 'linux-aarch64' }}
+
+- name: Проверить, установлены ли herdr-app и herdr-core
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  register: herdr_stat
+  loop:
+    - "{{ herdr_app_bin }}"
+    - "{{ herdr_core_bin }}"
+  loop_control:
+    label: "{{ item }}"
+
+- name: Определить, какие компоненты herdr нужно поставить
+  ansible.builtin.set_fact:
+    herdr_app_needed: >-
+      {{ not herdr_stat.results[0].stat.exists
+         or (app_update | default(false) | bool) }}
+    herdr_core_needed: >-
+      {{ not herdr_stat.results[1].stat.exists
+         or (app_update | default(false) | bool) }}
+
+- name: Установить herdr-app и herdr-core
+  when: herdr_app_needed | bool or herdr_core_needed | bool
+  block:
+    - name: Прочитать манифесты релизов herdr-app и herdr-core
+      ansible.builtin.uri:
+        url: "{{ item }}"
+        return_content: true
+        status_code: [200]
+        headers:
+          User-Agent: "{{ http_user_agent }}"
+      loop:
+        - "{{ herdr_app_manifest_url }}"
+        - "{{ herdr_core_manifest_url }}"
+      register: herdr_manifests
+      retries: 3
+      delay: 5
+      until: herdr_manifests is succeeded
+      changed_when: false
+
+    - name: Разобрать манифесты herdr-app и herdr-core
+      ansible.builtin.set_fact:
+        herdr_app_target: >-
+          {{ (herdr_manifests.results[0].content | from_json).targets[herdr_target] }}
+        herdr_core_target: >-
+          {{ (herdr_manifests.results[1].content | from_json).targets[herdr_target] }}
+
+    - name: Создать каталог для загрузки herdr
+      become: true
+      ansible.builtin.file:
+        path: "{{ herdr_tmp_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Скачать herdr-app
+      become: true
+      ansible.builtin.get_url:
+        url: "{{ herdr_app_target.url }}"
+        dest: "{{ herdr_tmp_dir }}/herdr-app.tar.gz"
+        checksum: "sha256:{{ herdr_app_target.sha256 }}"
+        mode: "0644"
+        force: true
+      when: herdr_app_needed | bool
+
+    - name: Распаковать herdr-app
+      become: true
+      ansible.builtin.unarchive:
+        src: "{{ herdr_tmp_dir }}/herdr-app.tar.gz"
+        dest: "{{ herdr_tmp_dir }}"
+        remote_src: true
+      when: herdr_app_needed | bool
+
+    - name: Создать каталог приложений в ~/.local/share
+      ansible.builtin.file:
+        path: "{{ herdr_app_data_dir | dirname }}"
+        state: directory
+        mode: "0755"
+      when: herdr_app_needed | bool
+
+    - name: Удалить предыдущую установку herdr-app
+      ansible.builtin.file:
+        path: "{{ herdr_app_data_dir }}"
+        state: absent
+      when: herdr_app_needed | bool
+
+    - name: Установить herdr-app в ~/.local/share
+      ansible.builtin.copy:
+        src: "{{ herdr_tmp_dir }}/herdr-app"
+        dest: "{{ herdr_app_data_dir | dirname }}"
+        remote_src: true
+        mode: preserve
+      when: herdr_app_needed | bool
+
+    - name: Создать каталог ~/.local/bin
+      ansible.builtin.file:
+        path: "{{ herdr_app_bin | dirname }}"
+        state: directory
+        mode: "0755"
+      when: herdr_app_needed | bool
+
+    - name: Создать симлинк herdr-app в ~/.local/bin
+      ansible.builtin.file:
+        src: "{{ herdr_app_data_dir }}/herdr-app"
+        dest: "{{ herdr_app_bin }}"
+        state: link
+        force: true
+      when: herdr_app_needed | bool
+
+    - name: Создать каталоги ярлыка и иконки herdr-app
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ herdr_app_applications_dir }}"
+        - "{{ herdr_app_icons_dir }}"
+      loop_control:
+        label: "{{ item }}"
+      when: herdr_app_needed | bool
+
+    - name: Установить иконку herdr-app
+      ansible.builtin.copy:
+        src: "{{ herdr_app_data_dir }}/herdr-app.svg"
+        dest: "{{ herdr_app_icons_dir }}/herdr-app.svg"
+        mode: "0644"
+        remote_src: true
+      when: herdr_app_needed | bool
+
+    # Ярлык повторяет distribution/install.sh из репозитория herdr-app.
+    - name: Установить ярлык herdr-app
+      ansible.builtin.copy:
+        dest: "{{ herdr_app_applications_dir }}/herdr-app.desktop"
+        mode: "0644"
+        content: |
+          [Desktop Entry]
+          Type=Application
+          Name=Herdr
+          Comment=Terminals and coding agents that keep running
+          Exec={{ herdr_app_bin }}
+          Icon=herdr-app
+          Terminal=false
+          Categories=Development;
+          StartupWMClass=herdr-app
+      when: herdr_app_needed | bool
+
+    - name: Обновить базу ярлыков и кэш иконок после установки herdr-app
+      ansible.builtin.command:
+        cmd: "{{ item }}"
+      loop:
+        - update-desktop-database -q {{ herdr_app_applications_dir }}
+        - gtk-update-icon-cache -q -t -f {{ herdr_app_icons_dir | dirname | dirname }}
+      changed_when: false
+      failed_when: false
+      when: herdr_app_needed | bool
+
+    - name: Скачать herdr-core
+      become: true
+      ansible.builtin.get_url:
+        url: "{{ herdr_core_target.url }}"
+        dest: "{{ herdr_tmp_dir }}/herdr-core.tar.gz"
+        checksum: "sha256:{{ herdr_core_target.sha256 }}"
+        mode: "0644"
+        force: true
+      when: herdr_core_needed | bool
+
+    - name: Распаковать herdr-core
+      become: true
+      ansible.builtin.unarchive:
+        src: "{{ herdr_tmp_dir }}/herdr-core.tar.gz"
+        dest: "{{ herdr_tmp_dir }}"
+        remote_src: true
+      when: herdr_core_needed | bool
+
+    - name: Создать каталог ~/.local/bin для herdr-core
+      ansible.builtin.file:
+        path: "{{ herdr_core_bin | dirname }}"
+        state: directory
+        mode: "0755"
+      when: herdr_core_needed | bool
+
+    - name: Установить herdr-core в ~/.local/bin
+      ansible.builtin.copy:
+        src: "{{ herdr_tmp_dir }}/herdr-core"
+        dest: "{{ herdr_core_bin }}"
+        mode: "0755"
+        remote_src: true
+      when: herdr_core_needed | bool
+
+    - name: Проверить, свободно ли имя hc
+      ansible.builtin.stat:
+        path: "{{ herdr_core_alias }}"
+      register: herdr_hc_stat
+      when: herdr_core_needed | bool
+
+    - name: Создать алиас hc
+      ansible.builtin.file:
+        src: herdr-core
+        dest: "{{ herdr_core_alias }}"
+        state: link
+      when:
+        - herdr_core_needed | bool
+        - not herdr_hc_stat.stat.exists
+  always:
+    - name: Удалить временные файлы herdr
+      become: true
+      ansible.builtin.file:
+        path: "{{ herdr_tmp_dir }}"
+        state: absent

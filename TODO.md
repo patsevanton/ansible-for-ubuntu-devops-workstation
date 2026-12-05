@@ -9,7 +9,7 @@
 трёхлетним обзором, — в
 [`TODO-trend-github-last-5-years.md`](TODO-trend-github-last-5-years.md),
 opencode 2 (один агент
-раздаёт задачи другим, включая pitwall и herdr) — в
+раздаёт задачи другим, включая pitwall и herdr-app) — в
 [`TODO-opencode-orchestration.md`](TODO-opencode-orchestration.md), утилиты,
 сознательно не ставимые плейбуком (с причинами и issue — atuin и др.) —
 в [`not-install.md`](not-install.md), кандидаты без готового бинарника на
@@ -635,10 +635,10 @@ GNOME Shell работает только после перелогина и т�
 
 `ansible-core` ставится один раз вручную при bootstrap (см. `README.md`).
 
-`pitwall` пока не ставится плейбуком, но уже не из-за бага: issue с вводом
-русских букв закрыт 2026-10-19, фикс вышел в `v0.1.0-beta.12`. Решение о
-добавлении ждёт разбора оркестрации в opencode 2, раздел 6:
-[`TODO-opencode-orchestration.md`](TODO-opencode-orchestration.md).
+`pitwall` ставится ролью `ai_tools` (`pitwall_install`, по умолчанию включён):
+issue с вводом русских букв закрыт 2026-10-19, фикс вышел в `v0.1.0-beta.12`.
+Интеграция с агентами (`pitwall hooks install`) остаётся ручным шагом — см.
+раздел 6: [`TODO-opencode-orchestration.md`](TODO-opencode-orchestration.md).
 
 `Slightly Parallel` ([`NMar33/slightly-parallel`](https://github.com/NMar33/slightly-parallel))
 — **разобраться, нужен ли он в плейбуке**, решение отложено. Локальный дашборд
