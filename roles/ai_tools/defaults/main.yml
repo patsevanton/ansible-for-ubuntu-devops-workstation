@@ -307,7 +307,7 @@ ai_tools_github_debs:
     install: "{{ muxin_install }}"
   - pkg: maestro
     repo: RunMaestro/Maestro
-    asset: "maestro_{version}_amd64.deb"
+    asset: "maestro-{version}-amd64.deb"
     install: "{{ maestro_install }}"
 
 # --- Claude-BugHunter: навыки bug bounty и red team --------------------------
