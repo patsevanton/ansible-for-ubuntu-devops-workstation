@@ -659,6 +659,12 @@
           enabled: "{{ muxin_install | default(true) }}"
         - path: /usr/bin/maestro
           enabled: "{{ maestro_install | default(true) }}"
+        # ThinkRail — GUI, --version открыл бы окно: проверяем обёртку и
+        # распакованное приложение.
+        - path: "{{ thinkrail_desktop_bin }}"
+          enabled: "{{ thinkrail_install | default(true) }}"
+        - path: "{{ thinkrail_launcher }}"
+          enabled: "{{ thinkrail_install | default(true) }}"
       loop_control:
         label: "{{ item.path }}"
       when: item.enabled | bool

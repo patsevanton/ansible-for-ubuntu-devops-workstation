@@ -2,9 +2,9 @@
 # ============================================================================
 # Роль ai_tools: rtk, ocr, sentry, mcpc, kaeru, opencode-mem,
 # stealth-browser-mcp, CloakBrowser, T3 Code, Caprock, pitwall, herdr-app,
-# muxin, Maestro, Ouroboros, Orca и Claude-BugHunter (усиление AI-агентов).
-# Ставит бинарники, pipx-пакеты, конфиги, приложения, навыки и CLI bug bounty,
-# интеграции с opencode.
+# ThinkRail, muxin, Maestro, Ouroboros, Orca и Claude-BugHunter (усиление
+# AI-агентов). Ставит бинарники, pipx-пакеты, конфиги, приложения, навыки и
+# CLI bug bounty, интеграции с opencode.
 # ============================================================================
 
 - name: Установить бинарники ai_tools (rtk, ocr и kaeru-mcp)
@@ -85,6 +85,11 @@
   ansible.builtin.include_tasks:
     file: herdr-app.yml
   when: herdr_app_install
+
+- name: Установить ThinkRail (GUI-IDE на движке pi, телеметрия выключена)
+  ansible.builtin.include_tasks:
+    file: thinkrail.yml
+  when: thinkrail_install | bool
 
 - name: Установить Ouroboros (AI-агент с десктопом и CLI, .deb)
   ansible.builtin.include_tasks:

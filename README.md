@@ -803,6 +803,7 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [pitwall](https://github.com/quanticstudios/pitwall) — терминал для coding-агентов: worktree на задачу, статус, PR/CI и кросс-агентная оркестрация.
 - [muxin](https://github.com/LumaryLabsLLC/muxin) — GUI-хаб над машинами и агентами: сессии, box-контейнеры, файлы, GitHub и runners, MCP.
 - [Maestro](https://github.com/RunMaestro/Maestro) — GUI-оркестратор batch-сессий coding-агентов.
+- [ThinkRail](https://github.com/JetBrains/thinkrail) — GUI-IDE от JetBrains на движке pi: агентские сессии, диффы, терминал, MCP и skills в одном окне.
 - [rtk](https://github.com/rtk-ai/rtk) — прокси, который сжимает и фильтрует вывод перед отправкой в контекст LLM.
 - [abtop](https://github.com/graykode/abtop) — монитор сессий coding-агентов: токены, контекст, лимиты и порты.
 - [moli](https://github.com/lexmount/moli) — headless-браузер для агентов на Rust: Markdown, semantic tree и скриншоты, CDP, WebDriver Classic/BiDi.
@@ -2233,16 +2234,18 @@ playbook'ов (почему и как поставить в конкретном
 
 ---
 
-## herdr-app, pitwall, muxin, Maestro, rtk, ocr, sentry, mcpc, opencode-mem, stealth-browser-mcp, T3 Code, Caprock, Ouroboros, Orca и Claude-BugHunter — инструменты для AI-агентов
+## herdr-app, pitwall, muxin, Maestro, ThinkRail, rtk, ocr, sentry, mcpc, opencode-mem, stealth-browser-mcp, T3 Code, Caprock, Ouroboros, Orca и Claude-BugHunter — инструменты для AI-агентов
 
 Роль `ai_tools` ставит CLI, усиливающие coding-агентов (opencode и др.),
 локальную память, MCP-сервер браузера и Google Chrome, stealth-браузер,
-GUI-приложения herdr-app, pitwall, muxin, Maestro, T3 Code, Caprock,
-Ouroboros и Orca, а также навыки bug bounty и CLI `cbh`. Бинарники кладутся в
-`/usr/local/bin/` через роль `binaries` (версия — актуальная на момент
-запуска), `mcpc` — npm-пакетом в тот же каталог, pipx-пакеты — в изолированное
-окружение, herdr-app — в `~/.local/share/herdr-app` (`herdr-core` и `hc` —
-в `~/.local/bin`). Плагин памяти **opencode-mem** бинарника не ставит:
+GUI-приложения herdr-app, pitwall, muxin, Maestro, ThinkRail, T3 Code,
+Caprock, Ouroboros и Orca, а также навыки bug bounty и CLI `cbh`. Бинарники
+кладутся в `/usr/local/bin/` через роль `binaries` (версия — актуальная на
+момент запуска), `mcpc` — npm-пакетом в тот же каталог, pipx-пакеты — в
+изолированное окружение, herdr-app — в `~/.local/share/herdr-app`
+(`herdr-core` и `hc` — в `~/.local/bin`), ThinkRail — установщиком в
+`~/.local/share/ai.thinkrail.app` (обёртка `thinkrail-desktop` — в
+`~/.local/bin`). Плагин памяти **opencode-mem** бинарника не ставит:
 npm-пакет качает сам opencode, роль регистрирует пакет в глобальном конфиге,
 кладёт его настройки и заранее скачивает модель эмбеддингов.
 
@@ -2271,6 +2274,22 @@ npm-пакет качает сам opencode, роль регистрирует �
   permissions и авторизация работают так же, как при прямом запуске агента.
   Ставится официальным .deb (пакет `maestro`, `/opt/Maestro`, симлинк
   `/usr/bin/maestro`).
+- **ThinkRail** (`JetBrains/thinkrail`) — GUI-IDE на собственном движке `pi`
+  (не оболочка над opencode): агентские сессии, диффы, терминал, MCP и skills
+  в одном окне. Ставится self-extractor'ом из релиза
+  `thinkrail-desktop-linux-{x64,arm64}.tar.gz`: приложение — в
+  `~/.local/share/ai.thinkrail.app`, ярлык — в `~/.local/share/applications`,
+  запуск из терминала — через обёртку `~/.local/bin/thinkrail-desktop`.
+  Зависимости (WebKitGTK 4.1, Ayatana AppIndicator 3, librsvg 2, libnotify)
+  роль ставит через apt; GTK 3 приходит транзитивно.
+  Телеметрия выключена на всех путях запуска: `THINKRAIL_NO_ANALYTICS=1`,
+  `PI_TELEMETRY=0` и `THINKRAIL_POSTHOG_HOST=http://127.0.0.1:9` (базовый
+  канал PostHog шлёт `app_started` даже без согласия, поэтому SDK уведён на
+  локальный discard-порт), плюс `enableAnalytics` и
+  `enableInstallTelemetry: false` в `~/.pi/agent/settings.json`, если файла
+  ещё нет. Идемпотентность — по наличию `stable/app/bin/launcher`;
+  переустановка (`-e app_update=true`) сохраняет `~/.thinkrail` и
+  `preferences.json`.
 - **rtk** (`rtk-ai/rtk`) — прокси-обёртка над утилитами (`rtk git`, `rtk ls`,
   `rtk kubectl`, …): сжимает и фильтрует вывод (логи, diff, таблицы), прежде
   чем он попадёт в контекст LLM.

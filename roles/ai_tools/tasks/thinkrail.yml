@@ -1,0 +1,218 @@
+---
+# ============================================================================
+# ThinkRail — GUI-IDE для coding-агентов на движке pi (self-extractor).
+#
+# Релиз — thinkrail-desktop-linux-{x64,arm64}.tar.gz: внутри README.txt и
+# `installer`, самораспаковывающийся ELF с приложением (~190 МБ). Флагов и
+# dry-run у него нет: он раскладывает приложение в
+# ~/.local/share/ai.thinkrail.app/stable/app и создаёт ярлык. Тег берём из
+# редиректа releases/latest, sha256 — из SHA256SUMS того же релиза.
+#
+# Телеметрия. У ThinkRail два канала: PostHog-аналитика (project key вшит в
+# приложение) и install telemetry движка pi. Базовый канал шлёт app_started
+# даже без согласия пользователя, а THINKRAIL_NO_ANALYTICS отключает только
+# дополнительные события, поэтому:
+#   THINKRAIL_NO_ANALYTICS=1 — выключает опт-ин события;
+#   THINKRAIL_POSTHOG_HOST   — уводит SDK на локальный discard-порт: в сеть
+#                              не уходит ни одного события;
+#   PI_TELEMETRY=0           — install/update ping pi (env важнее настройки);
+#   ~/.pi/agent/settings.json — enableAnalytics и enableInstallTelemetry в
+#                              false, если файла ещё нет.
+# Переменные попадают на все пути запуска: обёртка ~/.local/bin/thinkrail-desktop,
+# ярлык (Exec → обёртка) и ~/.config/environment.d для графической сессии.
+#
+# Идемпотентность: ставим, только если нет app/bin/launcher или задан
+# app_update=true. Переустановка сохраняет данные ~/.thinkrail и
+# preferences.json; установщик перезаписывает app/ и ярлык, поэтому ярлык и
+# телеметрию применяем после него всегда.
+# ============================================================================
+
+- name: Установить зависимости ThinkRail (WebKitGTK 4.1, AppIndicator, SVG)
+  become: true
+  ansible.builtin.apt:
+    name: "{{ thinkrail_packages }}"
+    state: present
+
+- name: Проверить, установлен ли ThinkRail
+  ansible.builtin.stat:
+    path: "{{ thinkrail_launcher }}"
+  register: thinkrail_stat
+
+- name: Установить ThinkRail
+  when: (not thinkrail_stat.stat.exists) or (app_update | bool)
+  block:
+    - name: Узнать тег последнего релиза ThinkRail
+      ansible.builtin.uri:
+        url: "https://github.com/{{ thinkrail_repo }}/releases/latest"
+        follow_redirects: none
+        status_code: [301, 302, 303, 307, 308]
+        headers:
+          User-Agent: "{{ http_user_agent }}"
+      register: thinkrail_release
+      changed_when: false
+
+    - name: Определить тег последнего релиза ThinkRail
+      ansible.builtin.set_fact:
+        thinkrail_tag: "{{ thinkrail_release.location | regex_replace('^.*/releases/tag/', '') }}"
+
+    - name: Прочитать SHA256SUMS релиза ThinkRail
+      ansible.builtin.uri:
+        url: >-
+          https://github.com/{{ thinkrail_repo }}/releases/download/{{ thinkrail_tag }}/SHA256SUMS
+        return_content: true
+        headers:
+          User-Agent: "{{ http_user_agent }}"
+      register: thinkrail_sums
+      retries: 3
+      delay: 5
+      until: thinkrail_sums is succeeded
+      changed_when: false
+
+    - name: Найти sha256 архива ThinkRail
+      ansible.builtin.set_fact:
+        thinkrail_sha256: >-
+          {{ (thinkrail_sums.content
+              | regex_findall('^([0-9a-f]{64})\s+'
+                              ~ (thinkrail_asset | regex_escape) ~ '$',
+                              multiline=True))
+             | first | default('') }}
+
+    - name: Проверить, что sha256 архива ThinkRail найден
+      ansible.builtin.assert:
+        that: thinkrail_sha256 | length == 64
+        fail_msg: "В SHA256SUMS релиза {{ thinkrail_tag }} нет {{ thinkrail_asset }}"
+
+    - name: Создать каталог для загрузки ThinkRail
+      become: true
+      ansible.builtin.file:
+        path: "{{ thinkrail_tmp_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Скачать архив ThinkRail
+      become: true
+      ansible.builtin.get_url:
+        url: >-
+          https://github.com/{{ thinkrail_repo }}/releases/download/{{ thinkrail_tag }}/{{ thinkrail_asset }}
+        dest: "{{ thinkrail_tmp_dir }}/{{ thinkrail_asset }}"
+        checksum: "sha256:{{ thinkrail_sha256 }}"
+        mode: "0644"
+        force: true
+
+    - name: Распаковать архив ThinkRail
+      become: true
+      ansible.builtin.unarchive:
+        src: "{{ thinkrail_tmp_dir }}/{{ thinkrail_asset }}"
+        dest: "{{ thinkrail_tmp_dir }}"
+        remote_src: true
+
+    # Установщик не принимает флагов и не ходит в сеть: приложение уже внутри.
+    # Переменные окружения здесь на случай, если он запустит приложение.
+    - name: Установить ThinkRail самораспаковывающимся установщиком
+      ansible.builtin.command:
+        cmd: "{{ thinkrail_tmp_dir }}/installer"
+        chdir: "{{ thinkrail_tmp_dir }}"
+      environment:
+        THINKRAIL_NO_ANALYTICS: "1"
+        THINKRAIL_POSTHOG_HOST: "{{ thinkrail_posthog_host }}"
+        PI_TELEMETRY: "0"
+      register: thinkrail_install
+      changed_when: thinkrail_install.rc == 0
+  always:
+    - name: Удалить временные файлы ThinkRail
+      become: true
+      ansible.builtin.file:
+        path: "{{ thinkrail_tmp_dir }}"
+        state: absent
+
+- name: Проверить, что установщик ThinkRail распаковал приложение
+  ansible.builtin.stat:
+    path: "{{ thinkrail_launcher }}"
+  register: thinkrail_installed
+
+- name: Убедиться, что launcher ThinkRail на месте
+  ansible.builtin.assert:
+    that: thinkrail_installed.stat.exists
+    fail_msg: >-
+      Установщик ThinkRail завершился, но {{ thinkrail_launcher }} нет:
+      проверьте, что дистрибутив совместим (glibc 2.38+, GTK 3,
+      WebKitGTK 4.1, Ayatana AppIndicator 3, librsvg 2).
+
+- name: Создать каталоги приложения и обёртки ThinkRail
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ thinkrail_applications_dir }}"
+    - "{{ thinkrail_desktop_bin | dirname }}"
+    - "{{ thinkrail_env_file | dirname }}"
+  loop_control:
+    label: "{{ item }}"
+
+- name: Создать каталог настроек pi-агента
+  ansible.builtin.file:
+    path: "{{ thinkrail_agent_dir }}"
+    state: directory
+    mode: "0700"
+
+# Не перезаписываем существующий settings.json: там могут быть модель, темы и
+# другие настройки pi. env PI_TELEMETRY=0 важнее этого файла, а аналитику
+# блокирует THINKRAIL_POSTHOG_HOST, так что пропуск безопасен.
+- name: Выключить телеметрию в настройках pi-агента (если файла ещё нет)
+  ansible.builtin.copy:
+    dest: "{{ thinkrail_settings_file }}"
+    content: |
+      {
+        "enableAnalytics": false,
+        "enableInstallTelemetry": false
+      }
+    force: false
+    mode: "0600"
+
+- name: Создать обёртку thinkrail-desktop с выключенной телеметрией
+  ansible.builtin.copy:
+    dest: "{{ thinkrail_desktop_bin }}"
+    mode: "0755"
+    content: |
+      #!/bin/sh
+      # Телеметрия ThinkRail выключена: см. roles/ai_tools/tasks/thinkrail.yml.
+      export THINKRAIL_NO_ANALYTICS=1
+      export THINKRAIL_POSTHOG_HOST={{ thinkrail_posthog_host }}
+      export PI_TELEMETRY=0
+      exec "{{ thinkrail_launcher }}" "$@"
+
+# environment.d читает systemd при входе в графическую сессию: переменные
+# получат и ярлык, и запуск из терминала, даже если обёртку обошли.
+- name: Выключить телеметрию ThinkRail в окружении графической сессии
+  ansible.builtin.copy:
+    dest: "{{ thinkrail_env_file }}"
+    mode: "0644"
+    content: |
+      THINKRAIL_NO_ANALYTICS=1
+      THINKRAIL_POSTHOG_HOST={{ thinkrail_posthog_host }}
+      PI_TELEMETRY=0
+
+# Установщик создаёт ярлык с прямым вызовом launcher, поэтому переписываем
+# Exec на обёртку. Иконку берём из самого приложения.
+- name: Направить ярлык ThinkRail на обёртку
+  ansible.builtin.copy:
+    dest: "{{ thinkrail_desktop_file }}"
+    mode: "0644"
+    content: |
+      [Desktop Entry]
+      Version=1.0
+      Type=Application
+      Name=ThinkRail
+      Comment=Agent IDE on the pi engine
+      Exec={{ thinkrail_desktop_bin }}
+      Icon={{ thinkrail_app_dir }}/Resources/appIcon.png
+      Terminal=false
+      StartupWMClass=ThinkRail
+      Categories=Development;
+
+- name: Обновить базу ярлыков после установки ThinkRail
+  ansible.builtin.command:
+    cmd: update-desktop-database -q {{ thinkrail_applications_dir }}
+  changed_when: false
+  failed_when: false

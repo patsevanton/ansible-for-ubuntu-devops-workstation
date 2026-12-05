@@ -4,6 +4,8 @@
 #
 # herdr-app — GUI-оболочка над herdr-core: сессии/панели/вкладки coding-агентов
 #             в отдельном окне, состояние агентов, удалённые машины по SSH.
+# ThinkRail — GUI-IDE от JetBrains на движке pi: агентские сессии, диффы,
+#             терминал, MCP и skills в одном окне (телеметрия выключена).
 # pitwall   — терминал для coding-агентов: worktree на задачу, PR/CI в строке
 #             вкладки, кросс-агентная оркестрация.
 # muxin     — GUI-хаб над машинами: агентские сессии, box-контейнеры, файлы,
@@ -23,7 +25,8 @@
 # releases/latest), mcpc — npm-пакетом в тот же каталог, cloakbrowser —
 # pipx-пакетом в ~/.local/bin. herdr-app ставится в ~/.local/share/herdr-app
 # (симлинк и herdr-core — в ~/.local/bin), pitwall — в {{ bin_dir }}, muxin и
-# Maestro — официальными .deb через роль github_deb.
+# Maestro — официальными .deb через роль github_deb, ThinkRail — установщиком
+# в ~/.local/share/ai.thinkrail.app (обёртка и ярлык — в ~/.local).
 #
 # Интеграции с opencode:
 #   rtk init -g --opencode                — plugins/rtk.ts (перехват tool.execute.before).
@@ -40,6 +43,8 @@
 #           rtk telemetry disable выключает телеметрию и фиксирует отказ от
 #           согласия (consent: no). Файл не храним в files/, чтобы не
 #           захардкодить устаревшую схему.
+#   ThinkRail — переменные выключения телеметрии в обёртке, ярлыке и
+#           environment.d, см. блок thinkrail_* ниже и tasks/thinkrail.yml.
 # ============================================================================
 rtk_config_dir: "{{ home_dir }}/.config/rtk"
 rtk_config_file: "{{ rtk_config_dir }}/config.toml"
@@ -245,6 +250,49 @@ herdr_core_alias: "{{ pipx_bin_dir }}/hc"
 herdr_app_applications_dir: "{{ home_dir }}/.local/share/applications"
 herdr_app_icons_dir: "{{ home_dir }}/.local/share/icons/hicolor/scalable/apps"
 herdr_tmp_dir: "{{ tmp_dir }}/herdr"
+
+# --- ThinkRail: GUI-IDE для coding-агентов (self-extractor) -----------------
+# ThinkRail — IDE от JetBrains на собственном движке pi (не оболочка над
+# opencode): агентские сессии, диффы, терминал, MCP и skills в одном окне.
+# Релиз — thinkrail-desktop-linux-{x64,arm64}.tar.gz с README.txt и
+# `installer`: самораспаковывающийся ELF (~61 МБ) с приложением внутри,
+# без флагов и без обращений в сеть. Он кладёт приложение в
+# ~/.local/share/ai.thinkrail.app/stable/app и создаёт ярлык.
+#
+# Телеметрия выключена на всех путях запуска: обёртка
+# ~/.local/bin/thinkrail-desktop, ярлык с Exec на неё и
+# ~/.config/environment.d. THINKRAIL_NO_ANALYTICS выключает только доп.
+# события, а базовый канал PostHog шлёт app_started всегда, поэтому
+# THINKRAIL_POSTHOG_HOST уводит SDK на локальный discard-порт (в сеть ничего
+# не уходит). PI_TELEMETRY=0 отключает install/update ping движка pi.
+#
+# Идемпотентность: ставим, если нет app/bin/launcher (или app_update=true).
+# Переустановка сохраняет ~/.thinkrail и preferences.json.
+thinkrail_install: true
+thinkrail_repo: JetBrains/thinkrail
+# GTK 3 приходит транзитивно с WebKitGTK и AppIndicator; отдельно не просим,
+# потому что в Ubuntu 26.04 пакет называется libgtk-3-0t64.
+thinkrail_packages:
+  - libwebkit2gtk-4.1-0
+  - libayatana-appindicator3-1
+  - librsvg2-2
+  - libnotify-bin
+thinkrail_arch: "{{ 'x64' if ansible_facts['architecture'] in ['x86_64', 'amd64'] else 'arm64' }}"
+thinkrail_asset: "thinkrail-desktop-linux-{{ thinkrail_arch }}.tar.gz"
+thinkrail_data_dir: "{{ home_dir }}/.local/share/ai.thinkrail.app"
+thinkrail_app_dir: "{{ thinkrail_data_dir }}/stable/app"
+thinkrail_launcher: "{{ thinkrail_app_dir }}/bin/launcher"
+thinkrail_desktop_bin: "{{ pipx_bin_dir }}/thinkrail-desktop"
+thinkrail_applications_dir: "{{ home_dir }}/.local/share/applications"
+thinkrail_desktop_file: "{{ thinkrail_applications_dir }}/ThinkRail.desktop"
+thinkrail_agent_dir: "{{ home_dir }}/.pi/agent"
+thinkrail_settings_file: "{{ thinkrail_agent_dir }}/settings.json"
+thinkrail_env_file: "{{ home_dir }}/.config/environment.d/thinkrail-telemetry.conf"
+# Локальный discard-порт: PostHog SDK получает адрес, где соединение сразу
+# отклоняется, вместо us.i.posthog.com. Это единственный способ остановить
+# базовый канал, у которого нет пользовательского выключателя.
+thinkrail_posthog_host: http://127.0.0.1:9
+thinkrail_tmp_dir: "{{ tmp_dir }}/thinkrail"
 
 # --- muxin: GUI-хаб над машинами и агентами (.deb) ---------------------------
 # muxin — одно окно на все машины: агентские сессии (opencode, Claude Code,
