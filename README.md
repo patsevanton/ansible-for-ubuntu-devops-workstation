@@ -826,7 +826,7 @@ dotenvx run -- npm start   # запускает команду с расшифр
 
 ### skills
 
-- [skills CLI](https://github.com/vercel-labs/skills) — глобальные skills для opencode в `~/.agents/skills` (67 skills из 19 источников).
+- [skills CLI](https://github.com/vercel-labs/skills) — глобальные skills для opencode в `~/.agents/skills` (68 skills из 20 источников).
 
 ### audio
 
@@ -2865,7 +2865,7 @@ lock-файле `~/.agents/.skill-lock.json`. Идемпотентность: п
 бумажный след (глоссарий и ADR), который не нужен.
 
 Список в `roles/skills/defaults/main.yml` (`skills_sources`) — реплика
-рабочего окружения: **67 skills из 19 источников**:
+рабочего окружения: **68 skills из 20 источников**:
 
 | Источник | Skills |
 |---|---|
@@ -2880,6 +2880,7 @@ lock-файле `~/.agents/.skill-lock.json`. Идемпотентность: п
 | [blader/humanizer](https://github.com/blader/humanizer) | 1 |
 | [blurman-ai/clean-contour](https://github.com/blurman-ai/clean-contour) | 1 |
 | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | 1 |
+| [Dodaios/ste80-humanizer](https://github.com/Dodaios/ste80-humanizer) | 1 |
 | [elsvv/yandex-cloud-cli-skill](https://github.com/elsvv/yandex-cloud-cli-skill) | 1 |
 | [jeffallan/claude-skills](https://github.com/jeffallan/claude-skills) | 1 |
 | [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop) | 1 |
