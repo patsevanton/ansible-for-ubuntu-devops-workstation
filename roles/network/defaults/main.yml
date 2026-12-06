@@ -155,15 +155,6 @@ network_pipx_apps:
   - name: curl_cffi
     creates: curl-cffi
 
-# Go-приложения без релизных бинарников — собираются ролью go_apps.
-network_go_apps:
-  # reachable — быстрая проверка доступности домена по резолверам
-  # (A/AAAA/CNAME, цепочка прокси) и по HTTP: показывает код ответа, время и
-  # расхождения между резолверами. Релизных ассетов апстрим не публикует,
-  # поэтому ставим `go install`.
-  - name: reachable
-    package: github.com/italolelis/reachable
-
 # Скачиваемые бинарники сетевой диагностики.
 network_binaries:
   # gai — инспектор getaddrinfo: показывает реальный путь разрешения имени

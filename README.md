@@ -717,7 +717,6 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [httpstat](https://github.com/reorx/httpstat) — тайминги запроса по этапам с долями, JSON-выводом и порогами SLO.
 - [lexicon](https://github.com/AnalogJ/lexicon) — управление DNS-записями у разных провайдеров.
 - [netutils-linux](https://github.com/strizhechenko/netutils-linux) — утилиты диагностики и тюнинга сетевого стека.
-- [reachable](https://github.com/italolelis/reachable) — проверка доступности домена по резолверам и HTTP.
 - [gai](https://github.com/casablanque-code/gai) — инспектор `getaddrinfo`: реальный путь разрешения имени.
 - [dnsglobe](https://github.com/514-labs/dnsglobe) — TUI-проверка распространения DNS-записи по публичным резолверам.
 - [dnspeep](https://github.com/jvns/dnspeep) — какие процессы шлют DNS-запросы: имя, тип, сервер, задержка и ответ.
@@ -1039,8 +1038,9 @@ State лежит в `~/.local/state/devops-playbook/binaries.json` в виде
 `EvoMaster` и `Jazzer` ставятся не через роль `binaries`, поэтому
 `app_update` их не обновляет: удалите `evomaster`/`jazzer` из
 `/usr/local/bin` и прогоните плейбук снова. То же с `pdfcli` (роль
-`cargo_apps`, `cargo install pdfrs`): обновление — удалить
-`/usr/local/bin/pdfcli` и запустить плейбук.
+`cargo_apps`, `cargo install pdfrs`) и `topicctl` (роль `shell`, бинарник из
+официального Docker-образа `segment/topicctl`): обновление — удалить
+`/usr/local/bin/pdfcli` или `/usr/local/bin/topicctl` и запустить плейбук.
 
 ### Обновление pipx и npm
 
