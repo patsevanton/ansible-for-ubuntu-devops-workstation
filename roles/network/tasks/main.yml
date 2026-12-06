@@ -141,12 +141,6 @@
   vars:
     binaries_to_install: "{{ network_binaries }}"
 
-- name: Установить Go-приложения сетевой диагностики (reachable)
-  ansible.builtin.include_role:
-    name: go_apps
-  vars:
-    go_apps: "{{ network_go_apps }}"
-
 # curl-impersonate ставится своей задачей: в релизе кроме бинарника лежат
 # обёртки curl_chrome*/curl_firefox*, а роль binaries ставит только один member.
 - name: Установить curl-impersonate с браузерными TLS-отпечатками

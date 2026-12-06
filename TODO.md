@@ -470,7 +470,10 @@ GitHub-релиза. Отправляет OTLP-спаны из терминал�
 `gopls` — language server Go, которого не было при стоящем `rust-analyzer`;
 собирается тем же `golang-go`, что ставит роль, и зафиксирован на `v0.23.0`:
 `v0.24.0` требует в `go.mod` Go 1.27.0, а apt-пакет даёт 1.26 — с `@latest`
-Go скачивал бы второй тулчейн. У роли `go_apps` появилось необязательное
+Go скачивал бы второй тулчейн. Запрос на готовые бинарники —
+[golang/go#79066](https://github.com/golang/go/issues/79066) — закрыт как
+`not planned`: gopls должен собираться той же версией Go, что стоит локально.
+У роли `go_apps` появилось необязательное
 поле `version`. `protobuf-compiler` даёт `protoc` и well-known types в
 `/usr/include` (buf остаётся для `buf generate`). `maven` закрывает сборку
 Java без wrapper. `promtool` проверяет scrape-конфиг Prometheus и гоняет
