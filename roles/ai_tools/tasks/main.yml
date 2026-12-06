@@ -39,6 +39,29 @@
         creates: cloakbrowser
   when: cloakbrowser_install
 
+# Playwright ставится отдельным venv, без `playwright install`: браузер —
+# системный Chrome, который роль ставит ниже.
+- name: Установить Playwright (pipx)
+  ansible.builtin.include_role:
+    name: pipx_apps
+  vars:
+    pipx_apps:
+      - name: "{{ playwright_package }}"
+        creates: playwright
+  when: playwright_install
+
+# Scrapling тянет свои playwright/patchright/curl_cffi в изолированный venv.
+# `scrapling install` не вызывается: браузер — системный Chrome
+# (SCRAPLING_EXECUTABLE_PATH из devops-shell.sh).
+- name: Установить Scrapling (pipx)
+  ansible.builtin.include_role:
+    name: pipx_apps
+  vars:
+    pipx_apps:
+      - name: "{{ scrapling_package }}"
+        creates: scrapling
+  when: scrapling_install
+
 - name: Установить Google Chrome (браузер для stealth-browser-mcp, deb)
   ansible.builtin.include_tasks:
     file: google-chrome.yml

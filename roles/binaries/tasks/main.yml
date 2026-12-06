@@ -215,7 +215,10 @@
            'url': item.url | replace('{tag}', _tag) | replace('{version}', _ver),
            'archive': item.archive | default('none'),
            'ext': binaries_archive_extensions[item.archive | default('none')],
-           'member': item.member | default('') | replace('{tag}', _tag) | replace('{version}', _ver)
+           'member': item.member | default('') | replace('{tag}', _tag) | replace('{version}', _ver),
+           'members': item.members | default([
+             {'src': item.member | default(''), 'dest': item.name}
+           ])
          }) }}
 
 - name: Проверить, что все версии определились
@@ -332,17 +335,22 @@
 - name: Установить бинарники из архивов
   become: true
   ansible.builtin.copy:
-    src: "{{ tmp_dir }}/unpack-{{ item.name }}/{{ item.member }}"
-    dest: "{{ bin_dir }}/{{ item.name }}"
+    src: >-
+      {{ tmp_dir }}/unpack-{{ item.0.name }}/{{ item.1.src
+         | replace('{tag}', item.0.tag) | replace('{version}', item.0.version) }}
+    dest: >-
+      {{ bin_dir }}/{{ (item.1.dest | default(item.1.src | basename))
+         | replace('{tag}', item.0.tag) | replace('{version}', item.0.version) }}
     remote_src: true
     mode: "0755"
     owner: root
     group: root
   loop: >-
     {{ binaries_resolved | rejectattr('archive', 'equalto', 'none')
-       | rejectattr('archive', 'equalto', 'gz') | list }}
+       | rejectattr('archive', 'equalto', 'gz') | subelements('members') }}
   loop_control:
-    label: "{{ item.name }} {{ item.version }}"
+    label: >-
+      {{ item.0.name }} {{ item.1.dest | default(item.1.src | basename) }}
 
 # --- 4. State: что реально поставили ---------------------------------------
 # name -> tag. В report.json эта же секция попадает копией.

@@ -19,11 +19,15 @@
 # kaeru — память агентов на типизированном графе (локальный демон + MCP).
 # opencode-mem — локальная память для opencode (Turso/libSQL + векторный поиск).
 # CloakBrowser — stealth-Chromium как drop-in замена Playwright/Puppeteer.
+# Playwright — браузерная автоматизация (отдельный pipx, системный Chrome).
+# Scrapling — веб-скрейпинг: HTTP-фетчинг, парсинг, пауки, CLI и MCP.
+# obscura — headless-браузер на Rust: рендеринг, CDP, CLI и MCP.
 #
-# rtk, ocr и kaeru-mcp ставятся в {{ bin_dir }} через роль binaries
+# rtk, ocr, kaeru-mcp и obscura ставятся в {{ bin_dir }} через роль binaries
 # (версия — актуальная на момент запуска, без GitHub API — через редирект
 # releases/latest), mcpc — npm-пакетом в тот же каталог, cloakbrowser —
-# pipx-пакетом в ~/.local/bin. herdr-app ставится в ~/.local/share/herdr-app
+# pipx-пакетом в ~/.local/bin, playwright и scrapling — тоже pipx-пакетами
+# (каждый в своём venv). herdr-app ставится в ~/.local/share/herdr-app
 # (симлинк и herdr-core — в ~/.local/bin), pitwall — в {{ bin_dir }}, muxin и
 # Maestro — официальными .deb через роль github_deb, ThinkRail — установщиком
 # в ~/.local/share/ai.thinkrail.app (обёртка и ярлык — в ~/.local).
@@ -90,6 +94,23 @@ ai_tools_binaries:
     url: "https://github.com/lexmount/moli/releases/download/{tag}/moli-x86_64-unknown-linux-gnu.tar.gz"
     archive: tar
     member: moli-v{version}-x86_64-unknown-linux-gnu/moli
+  # obscura — headless-браузер на Rust с движком рендеринга без Chromium:
+  # навигация, JS через V8, CSS/скриншоты/PDF, CDP для Puppeteer/Playwright,
+  # MCP-сервер и CLI (fetch/scrape/serve). Приватные и локальные адреса
+  # блокирует (SSRF), для локального стенда — --allow-private-network.
+  # Вариант -stealth даёт тот же рендеринг плюс антифингерпринт и блокировку
+  # трекеров и аналитики. В архиве два бинарника, поэтому members: obscura ставит
+  # оба за одно скачивание (obscura-worker нужен для scrape и serve --workers).
+  - name: obscura
+    source: github
+    repo: h4ckf0r0day/obscura
+    url: "https://github.com/h4ckf0r0day/obscura/releases/download/{tag}/obscura-x86_64-linux-stealth.tar.gz"
+    archive: tar
+    members:
+      - src: obscura
+        dest: obscura
+      - src: obscura-worker
+        dest: obscura-worker
   # ocr (Open Code Review) — AI-ревью по git-диффу: читает diff, отдаёт
   # изменённые файлы выбранной LLM через агент с tools (дочитывает файл,
   # ищет по коду, смотрит соседние изменения) и печатает замечания построчно.
@@ -449,6 +470,34 @@ google_chrome_deb_dir: "{{ tmp_dir }}/google-chrome"
 stealth_browser_mcp_install: true
 stealth_browser_mcp_package: browserstealthmcp
 stealth_browser_mcp_bin: "{{ pipx_bin_dir }}/stealth-browser-mcp"
+
+# --- Playwright: браузерная автоматизация (pipx) ----------------------------
+# Отдельный venv и шим playwright в {{ pipx_bin_dir }} — не зависим от venv
+# CloakBrowser (у него playwright в зависимостях) и от Scrapling. Браузерные
+# сборки НЕ качаются: `playwright install` не запускается, работаем через
+# системный Google Chrome из этой же роли. Команды CLI принимают
+# --channel chrome, в коде — chromium.launch(channel="chrome").
+# Колесо playwright ~54 МБ; обновление — `pipx upgrade playwright`.
+playwright_install: true
+playwright_package: playwright
+
+# --- Scrapling: фреймворк веб-скрейпинга (pipx) -----------------------------
+# HTTP-фетчинг с браузерным TLS-отпечатком, парсинг CSS/XPath, пауки,
+# CLI (extract/shell) и MCP-сервер. extras=all (= ai,shell) тянет fetchers
+# (playwright, patchright, curl_cffi), IPython и mcp: ~144 МБ колёс.
+#
+# `scrapling install` не запускается: он качает Chromium для patchright
+# (~170 МБ) и системные зависимости. Вместо этого фетчеры работают с
+# системным Chrome через SCRAPLING_EXECUTABLE_PATH (экспортируется в
+# devops-shell.sh ролью shell). Без этой переменной браузерные фетчеры
+# ищут свою сборку и падают.
+#
+# MCP-сервер запускается `scrapling mcp` (stdio) или
+# `scrapling mcp --http --port 8000` (нужен токен). В конфиг opencode
+# прописывается вручную, как stealth-browser-mcp выше; переменную
+# SCRAPLING_EXECUTABLE_PATH нужно задать и в env MCP-клиента.
+scrapling_install: true
+scrapling_package: "scrapling[all]"
 
 # --- mcpc: CLI-клиент MCP (npm) ---------------------------------------------
 # Универсальный клиент Model Context Protocol: подключается к любому серверу
