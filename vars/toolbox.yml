@@ -200,6 +200,7 @@ toolbox_overrides:
   # shell: БД и Kafka
   kafkactl: {domain: databases}
   kaf: {domain: databases}
+  topicctl: {domain: databases}
   kcat: {domain: databases}
   redis-tools: {domain: databases}
   harlequin: {domain: databases}
