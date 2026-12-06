@@ -37,6 +37,13 @@
   vars:
     binaries_to_install: "{{ shell_binaries }}"
 
+# topicctl собирается из исходников: релизных ассетов у апстрима нет.
+- name: Установить Go-приложения для Kafka (topicctl)
+  ansible.builtin.include_role:
+    name: go_apps
+  vars:
+    go_apps: "{{ shell_go_apps }}"
+
 - name: Установить Python-приложения для работы с YAML (yamlfixer)
   ansible.builtin.include_role:
     name: pipx_apps

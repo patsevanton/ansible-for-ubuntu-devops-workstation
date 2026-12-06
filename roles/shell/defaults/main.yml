@@ -835,6 +835,19 @@ shell_binaries:
     archive: tar
     member: carapace
 
+# Go-приложения без релизных бинарников — собираются ролью go_apps.
+shell_go_apps:
+  # topicctl — декларативное управление топиками Kafka в стиле kubectl:
+  # топики описаны YAML-файлами, `apply` создаёт и правит их по diff,
+  # `check` сверяет файлы с кластером, `repl` даёт интерактивный обзор
+  # брокеров, топиков, групп и сообщений. Дополняет kafkactl (админские
+  # команды и declarative-конфиг) и kaf (чтение потока и контексты).
+  # Релизных ассетов апстрим не публикует, поэтому ставим `go install`.
+  # Тег v2.x не ставится: в go.mod модуль без суффикса /v2 (ошибка
+  # апстрима), и Go разрешает @latest в v1.23.1.
+  - name: topicctl
+    package: github.com/segmentio/topicctl/cmd/topicctl
+
 # Python-приложения роли shell — ставятся через pipx в изолированное окружение.
 shell_pipx_apps:
   # yamlfixer — автоматически исправляет замечания yamllint (отступы,

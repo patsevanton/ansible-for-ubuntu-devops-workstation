@@ -671,6 +671,7 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [kcat](https://github.com/edenhill/kcat) — клиент Kafka: топики, группы, чтение и запись сообщений из CLI.
 - [kafkactl](https://github.com/deviceinsight/kafkactl) — админский CLI Kafka: топики и партиции, consumer groups и лаг, ACL, конфиги брокеров и топиков.
 - [kaf](https://github.com/birdayz/kaf) — Kafka CLI на Go: топики и партиции, consume/produce, группы и лаг, конфиги и ACL, контексты кластеров.
+- [topicctl](https://github.com/segmentio/topicctl) — декларативное управление темами Kafka: YAML-конфиги, `apply`/`check` по diff, `repl` для брокеров, групп и сообщений.
 - [miller](https://github.com/johnkerl/miller) — awk/sed/cut/join/sort для CSV, TSV, JSON и JSONL с именованными полями.
 - [gron](https://github.com/tomnomnom/gron) — разворачивает JSON в строки `json[3].spec.replicas = 3;` для grep и собирает обратно (`gron -u`).
 - [jless](https://github.com/PaulJuliusMartinez/jless) — пейджер JSON только для чтения: vim-клавиши, сворачивание узлов, поиск, копирование пути до поля.
@@ -826,7 +827,7 @@ dotenvx run -- npm start   # запускает команду с расшифр
 
 ### skills
 
-- [skills CLI](https://github.com/vercel-labs/skills) — глобальные skills для opencode в `~/.agents/skills` (67 skills из 19 источников).
+- [skills CLI](https://github.com/vercel-labs/skills) — глобальные skills для opencode в `~/.agents/skills` (68 skills из 20 источников).
 
 ### audio
 
@@ -2865,7 +2866,7 @@ lock-файле `~/.agents/.skill-lock.json`. Идемпотентность: п
 бумажный след (глоссарий и ADR), который не нужен.
 
 Список в `roles/skills/defaults/main.yml` (`skills_sources`) — реплика
-рабочего окружения: **67 skills из 19 источников**:
+рабочего окружения: **68 skills из 20 источников**:
 
 | Источник | Skills |
 |---|---|
@@ -2880,6 +2881,7 @@ lock-файле `~/.agents/.skill-lock.json`. Идемпотентность: п
 | [blader/humanizer](https://github.com/blader/humanizer) | 1 |
 | [blurman-ai/clean-contour](https://github.com/blurman-ai/clean-contour) | 1 |
 | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | 1 |
+| [Dodaios/ste80-humanizer](https://github.com/Dodaios/ste80-humanizer) | 1 |
 | [elsvv/yandex-cloud-cli-skill](https://github.com/elsvv/yandex-cloud-cli-skill) | 1 |
 | [jeffallan/claude-skills](https://github.com/jeffallan/claude-skills) | 1 |
 | [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop) | 1 |
