@@ -807,6 +807,9 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [rtk](https://github.com/rtk-ai/rtk) — прокси, который сжимает и фильтрует вывод перед отправкой в контекст LLM.
 - [abtop](https://github.com/graykode/abtop) — монитор сессий coding-агентов: токены, контекст, лимиты и порты.
 - [moli](https://github.com/lexmount/moli) — headless-браузер для агентов на Rust: Markdown, semantic tree и скриншоты, CDP, WebDriver Classic/BiDi.
+- [Playwright](https://playwright.dev/) — браузерная автоматизация: CLI и библиотека, работает с системным Chrome без загрузки своих браузеров.
+- [Scrapling](https://github.com/D4Vinci/Scrapling) — веб-скрейпинг: HTTP-фетчинг с браузерным отпечатком, парсинг CSS/XPath, пауки, CLI и MCP.
+- [obscura](https://github.com/h4ckf0r0day/obscura) — headless-браузер на Rust с рендерингом, скриншотами, PDF, CDP, CLI и MCP.
 - [ocr](https://github.com/alibaba/open-code-review) — AI-ревью по git-диффу через настраиваемый LLM-эндпоинт.
 - [kaeru](https://github.com/LamantinAI/kaeru) — локальная память агентов на графе: два слоя, история утверждений и provenance, MCP по HTTP.
 - [CloakBrowser](https://github.com/CloakHQ/CloakBrowser) — stealth-Chromium как drop-in замена Playwright/Puppeteer: патчи fingerprint на уровне исходников (нужен лицензионный ключ).
@@ -2234,10 +2237,11 @@ playbook'ов (почему и как поставить в конкретном
 
 ---
 
-## herdr-app, pitwall, muxin, Maestro, ThinkRail, rtk, ocr, sentry, mcpc, opencode-mem, stealth-browser-mcp, T3 Code, Caprock, Ouroboros, Orca и Claude-BugHunter — инструменты для AI-агентов
+## herdr-app, pitwall, muxin, Maestro, ThinkRail, rtk, ocr, sentry, mcpc, opencode-mem, stealth-browser-mcp, Playwright, Scrapling, obscura, T3 Code, Caprock, Ouroboros, Orca и Claude-BugHunter — инструменты для AI-агентов
 
 Роль `ai_tools` ставит CLI, усиливающие coding-агентов (opencode и др.),
-локальную память, MCP-сервер браузера и Google Chrome, stealth-браузер,
+локальную память, MCP-сервер браузера, Playwright, Scrapling, headless-браузер
+obscura и Google Chrome, stealth-браузер,
 GUI-приложения herdr-app, pitwall, muxin, Maestro, ThinkRail, T3 Code,
 Caprock, Ouroboros и Orca, а также навыки bug bounty и CLI `cbh`. Бинарники
 кладутся в `/usr/local/bin/` через роль `binaries` (версия — актуальная на
@@ -2720,6 +2724,71 @@ cloakbrowser login          # привязать лицензионный клю
 - **Chromium (~200 МБ)** докачивается при первом запуске в локальный кэш, а
   не при установке пакета.
 - **Выключить:** `cloakbrowser_install: false`.
+
+### Playwright, Scrapling и obscura — браузер и скрейпинг
+
+`playwright` и `scrapling` ставятся через pipx в отдельные venv, `obscura` —
+двумя бинарниками из GitHub-релиза. Браузерные сборки Playwright и patchright
+не скачиваются: оба работают с системным Google Chrome, который ставит эта же
+роль. obscura рендерит сама, без Chromium. Скачивание
+при прогоне: ~54 МБ (playwright), ~144 МБ (`scrapling[all]`) и ~76 МБ
+(obscura), на диске obscura занимает ~151 МБ.
+
+- **Playwright** (`microsoft/playwright`, пакет `playwright`) — CLI и
+  библиотека браузерной автоматизации. `playwright install` не запускается,
+  поэтому браузер задаётся явно — флагом `--channel chrome` в CLI или
+  `channel="chrome"` в коде:
+
+  ```bash
+  playwright --version
+  playwright screenshot --channel chrome https://example.com shot.png
+  ```
+
+- **Scrapling** (`D4Vinci/Scrapling`, `scrapling[all]`) — HTTP-фетчинг с
+  браузерным TLS-отпечатком, парсинг CSS/XPath, пауки, CLI `extract`/`shell`
+  и MCP-сервер. `scrapling install` не запускается (он качает Chromium для
+  patchright ~170 МБ); адрес браузера задан переменной
+  `SCRAPLING_EXECUTABLE_PATH=/usr/bin/google-chrome` в
+  `~/.config/devops-shell.sh`:
+
+  ```bash
+  scrapling --version
+  scrapling extract get 'https://quotes.toscrape.com/' quotes.md
+  scrapling extract fetch 'https://quotes.toscrape.com/js/' js.md --wait-selector '.quote'
+  scrapling shell
+  scrapling mcp
+  ```
+
+  `extract get` идёт через HTTP (curl_cffi), `extract fetch` — через браузер
+  (patchright + Chrome). Для MCP-клиента переменную нужно повторить в его
+  `env`: клиент запускает `scrapling mcp` в своём окружении. Внутри venv
+  Scrapling лежат свои копии playwright, patchright и curl_cffi — pipx
+  изолирует приложения, поэтому ~116 МБ из 144 — дубли с CloakBrowser и
+  ролью `network`.
+
+- **obscura** (`h4ckf0r0day/obscura`) — headless-браузер на Rust: рендеринг
+  без Chromium, скриншоты и PDF, CDP для Puppeteer/Playwright, CLI и MCP.
+  Ставится вариант `-stealth` (антифингерпринт и блокировка трекеров) двумя
+  бинарниками — `obscura` и `obscura-worker` (нужен для `scrape` и
+  `serve --workers`) — за одно скачивание:
+
+  ```bash
+  obscura --version
+  obscura fetch https://example.com --dump markdown
+  obscura fetch https://example.com --screenshot page.png --stealth
+  obscura serve --port 9222 --stealth
+  obscura mcp
+  ```
+
+  Локальные и приватные адреса obscura блокирует (SSRF-защита): для стенда
+  нужен `--allow-private-network`. `obscura mcp` — MCP по stdio, в конфиг
+  opencode прописывается вручную, как `stealth-browser-mcp`.
+
+- **Обновление:** бинарник obscura обновляется `app_update=true` (тег из
+  `releases/latest`), pipx-пакеты — `pipx upgrade playwright` и
+  `pipx upgrade scrapling`. Выключить: `playwright_install: false`,
+  `scrapling_install: false`; obscura — удалить запись из
+  `ai_tools_binaries`.
 
 ### Конфиги
 
