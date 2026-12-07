@@ -30,7 +30,7 @@
 годы без обновлений) описаны только в [`TODO-abandoned.md`](TODO-abandoned.md).
 
 Способ установки сверен 2026-10-25, De-Nox — 2026-11-04, SpaceAI Guard —
-2026-11-05, topicctl — 2026-12-06: для GitHub-проектов —
+2026-11-05: для GitHub-проектов —
 ассеты последнего релиза, для остальных — PyPI/apt. Перенесённые и отброшенные
 кандидаты — в конце файла.
 
@@ -64,11 +64,6 @@
 - **entropy** — добавлен в роль `secrets` через `go_apps`. Готовых бинарников
   нет, запрос [EwenQuim/entropy#8](https://github.com/EwenQuim/entropy/issues/8)
   открыт; до релиза ставим `go install`.
-- **topicctl** — добавлен в роль `shell` из официального Docker-образа
-  `segment/topicctl` (scratch, внутри статический бинарник v2.0.2). Релизных
-  ассетов апстрим не публикует, запрос
-  [segmentio/topicctl#262](https://github.com/segmentio/topicctl/issues/262)
-  открыт; когда бинарники появятся, инструмент переводится на роль `binaries`.
 - **kptop** — добавлен в роль `kubernetes` через pipx. Standalone-бинарников
   в GitHub-релизах нет, а запрос
   [#85](https://github.com/eslam-gomaa/kptop/issues/85) закрыт как

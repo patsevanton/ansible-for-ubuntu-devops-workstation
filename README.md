@@ -671,7 +671,6 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [kcat](https://github.com/edenhill/kcat) — клиент Kafka: топики, группы, чтение и запись сообщений из CLI.
 - [kafkactl](https://github.com/deviceinsight/kafkactl) — админский CLI Kafka: топики и партиции, consumer groups и лаг, ACL, конфиги брокеров и топиков.
 - [kaf](https://github.com/birdayz/kaf) — Kafka CLI на Go: топики и партиции, consume/produce, группы и лаг, конфиги и ACL, контексты кластеров.
-- [topicctl](https://github.com/segmentio/topicctl) — декларативное управление темами Kafka: YAML-конфиги, `apply`/`check` по diff, `repl` для брокеров, групп и сообщений.
 - [miller](https://github.com/johnkerl/miller) — awk/sed/cut/join/sort для CSV, TSV, JSON и JSONL с именованными полями.
 - [gron](https://github.com/tomnomnom/gron) — разворачивает JSON в строки `json[3].spec.replicas = 3;` для grep и собирает обратно (`gron -u`).
 - [jless](https://github.com/PaulJuliusMartinez/jless) — пейджер JSON только для чтения: vim-клавиши, сворачивание узлов, поиск, копирование пути до поля.
@@ -1038,9 +1037,8 @@ State лежит в `~/.local/state/devops-playbook/binaries.json` в виде
 `EvoMaster` и `Jazzer` ставятся не через роль `binaries`, поэтому
 `app_update` их не обновляет: удалите `evomaster`/`jazzer` из
 `/usr/local/bin` и прогоните плейбук снова. То же с `pdfcli` (роль
-`cargo_apps`, `cargo install pdfrs`) и `topicctl` (роль `shell`, бинарник из
-официального Docker-образа `segment/topicctl`): обновление — удалить
-`/usr/local/bin/pdfcli` или `/usr/local/bin/topicctl` и запустить плейбук.
+`cargo_apps`, `cargo install pdfrs`): обновление — удалить
+`/usr/local/bin/pdfcli` и запустить плейбук.
 
 ### Обновление pipx и npm
 
