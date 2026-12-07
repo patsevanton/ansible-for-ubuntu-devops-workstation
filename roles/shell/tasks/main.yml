@@ -37,39 +37,6 @@
   vars:
     binaries_to_install: "{{ shell_binaries }}"
 
-# topicctl ставится из официального Docker-образа: релизных бинарников
-# апстрим не публикует (issue #262). Образ — scratch со статическим
-# бинарником, поэтому crane (роль docker) выгружает rootfs, а из него в
-# bin_dir попадает только bin/topicctl.
-- name: Проверить наличие topicctl
-  ansible.builtin.stat:
-    path: "{{ bin_dir }}/{{ shell_topicctl.name }}"
-  register: shell_topicctl_stat
-
-- name: Установить topicctl из официального Docker-образа
-  become: true
-  when:
-    - not shell_topicctl_stat.stat.exists
-    - not ansible_check_mode
-  block:
-    - name: Выгрузить файловую систему образа topicctl  # noqa: command-instead-of-module
-      ansible.builtin.command:
-        cmd: "crane export --platform linux/amd64 {{ shell_topicctl.image }} {{ tmp_dir }}/topicctl-rootfs.tar"
-      changed_when: true
-
-    - name: Распаковать rootfs образа topicctl
-      ansible.builtin.unarchive:
-        src: "{{ tmp_dir }}/topicctl-rootfs.tar"
-        dest: "{{ tmp_dir }}/topicctl-rootfs"
-        remote_src: true
-
-    - name: Установить topicctl в {{ bin_dir }}
-      ansible.builtin.copy:
-        src: "{{ tmp_dir }}/topicctl-rootfs/bin/topicctl"
-        dest: "{{ bin_dir }}/{{ shell_topicctl.name }}"
-        mode: "0755"
-        remote_src: true
-
 - name: Установить Python-приложения для работы с YAML (yamlfixer)
   ansible.builtin.include_role:
     name: pipx_apps

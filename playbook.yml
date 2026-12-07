@@ -242,7 +242,6 @@
         - "{{ bin_dir }}/cheat --version"
         - "{{ bin_dir }}/tldr --version"
         - "{{ bin_dir }}/carapace --version"
-        - "{{ bin_dir }}/topicctl --version"
         - "{{ bin_dir }}/gotty --version"
         - "{{ bin_dir }}/miniserve --version"
         - "{{ bin_dir }}/croc --version"
