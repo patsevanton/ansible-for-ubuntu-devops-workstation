@@ -56,6 +56,27 @@ nora_public_url: "https://{{ nora_hostname }}"
 nora_env_file: /etc/nora/nora.env
 nora_data_dir: /var/lib/nora
 
+# --- NORA: egress guard и fake-IP DNS ---------------------------------------
+# С 1.4.13 NORA проверяет каждый upstream-запрос и каждый redirect по реестрам
+# IANA: адрес должен быть «глобально маршрутизируемым». NetBird Networks отдаёт
+# для части доменов fake-IP из 198.18.0.0/15 (RFC 2544 Benchmarking; в IANA у
+# блока Globally Reachable = False) и уводит трафик в оверлей wt0, поэтому NORA
+# такой upstream отклоняет — «upstream destination refused: not globally
+# reachable» — и отвечает клиенту 502, не обновляя кеш.
+#
+# Registry и releases — штатные upstream'ы NORA, а штатные URL из дефолтов
+# исключением не считаются (источнику не доверяют его DNS), поэтому их надо
+# назвать явно. Формат записи: origin (scheme://host:port) или CIDR. Берём
+# origin, а не CIDR 198.18.0.0/15: CIDR действует только на IP-литералы и имя
+# не спасает. releases.hashicorp.com нужен потому, что NORA качает zip
+# провайдера по download_url из ответа registry, а не с самого registry.
+#
+# Глобальный NORA_UPSTREAM_INSIDE=allow не используем: он отключает проверку
+# адреса для всех upstream'ов, а не только для fake-IP.
+nora_upstream_inside_hosts:
+  - https://registry.terraform.io:443
+  - https://releases.hashicorp.com:443
+
 # --- Terraform-провайдеры (caching proxy) -----------------------------------
 # Включить proxy-only реестр Terraform (бинарники провайдеров кэшируются,
 # публикация не поддерживается). Клиент — network_mirror в ~/.terraformrc.
