@@ -1223,7 +1223,7 @@ netbird-ui                      # графический клиент
 - запускает контейнер с пробросом портов **только на loopback**:
   `127.0.0.1:8080` (прокси) и `127.0.0.1:9080` (config API и веб-консоль);
 - включает аудит запросов (`GUARDRAILS_AUDIT_ENABLED=true`);
-- пересылает запросы на `GUARDRAILS_UPSTREAM_BASE_URL=https://polza.ai`;
+- пересылает запросы на `GUARDRAILS_UPSTREAM_BASE_URL=https://api.aitunnel.ru`;
 - при старте применяет политику правил детекции (`ExecStartPost` →
   `/usr/local/sbin/guardrails-apply-policy`) — выключает правила из
   `guardrails_disabled_rules`;
@@ -1233,8 +1233,8 @@ netbird-ui                      # графический клиент
 `roles/guardrails/defaults/main.yml`.
 
 Upstream у контейнера один, поэтому прокси обслуживает одного провайдера —
-`polza`. В `~/.config/opencode/opencode.jsonc` у провайдера `polza` стоит
-`baseURL: http://127.0.0.1:8080/api/v1`, и его запросы идут через маскирование.
+`aitunnel`. В `~/.config/opencode/opencode.jsonc` у провайдера `aitunnel` стоит
+`baseURL: http://127.0.0.1:8080/v1`, и его запросы идут через маскирование.
 Блок `nosize` в том же файле закомментирован: через guardrails он больше не
 ходит, а без прокси его трафик не маскировался бы. Второй провайдер требует
 второго инстанса прокси — свой порт, свой `GUARDRAILS_UPSTREAM_BASE_URL` и
@@ -1283,8 +1283,8 @@ journalctl -u guardrails-llm-filter -f
 docker ps --filter name=guardrails
 curl -s http://127.0.0.1:9080/    # веб-консоль и config API
 curl -s "http://127.0.0.1:9080/v1/audit/records?limit=1"  # аудит: плейсхолдеры и оригиналы
-curl -s http://127.0.0.1:8080/api/v1/models \
-  -H "Authorization: Bearer $POLZA_API_KEY"   # прокси видит polza
+curl -s http://127.0.0.1:8080/v1/models \
+  -H "Authorization: Bearer $AITUNNEL_API_KEY"   # прокси видит aitunnel
 ```
 
 Юнит кладётся из шаблона, поэтому правки в
