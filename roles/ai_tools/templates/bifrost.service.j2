@@ -1,0 +1,31 @@
+# {{ bifrost_unit_path }}
+# Файл управляется Ansible (роль ai_tools) — ручные правки будут перезаписаны.
+
+[Unit]
+Description=Bifrost LLM gateway (bifrost-http)
+Documentation=https://github.com/maximhq/bifrost
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Бинарник не форкается и пишет логи в stdout — их забирает journald.
+Type=simple
+User={{ bifrost_user }}
+Group={{ bifrost_user }}
+# /var/lib/bifrost: SQLite config.db и logs.db. Каталог создаёт systemd
+# и сам выставляет владельца, поэтому отдельный mkdir в роли не нужен.
+StateDirectory={{ bifrost_state_dir | basename }}
+ExecStart={{ bifrost_bin }} -app-dir {{ bifrost_state_dir }} -host {{ bifrost_host }} -port {{ bifrost_port }} -log-style json
+Restart=always
+RestartSec=2
+# Сервису нужен только app-dir: systemd делает его writable, остальное —
+# read-only. PrivateTmp — на случай временных файлов SQLite.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+# Шлюз держит много одновременных соединений к провайдерам.
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

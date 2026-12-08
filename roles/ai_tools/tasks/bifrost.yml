@@ -1,0 +1,139 @@
+---
+# ============================================================================
+# bifrost — LLM-шлюз Bifrost (maximhq/bifrost): бинарник + systemd-юнит.
+#
+# Upstream публикует статический bifrost-http на CDN:
+#   https://downloads.getmaxim.ai/bifrost/<tag>/linux/<arch>/bifrost-http
+# рядом лежит <asset>.sha256. Тег берём из JSON getbifrost.ai/latest-release:
+# GitHub-релизы ассетов не содержат, а `npx @maximhq/bifrost` — загрузчик
+# этого же файла, так что сервер под systemd работает без Node.js.
+#
+# Идемпотентность: если {{ bifrost_bin }} уже есть — сеть не трогаем.
+# Обновление — `-e app_update=true`: тег и сумма запрашиваются заново,
+# get_url переустанавливает файл только при смене суммы.
+#
+# Провайдеры, ключи и guardrails не настраиваются: это делается в web UI.
+# Юнит слушает {{ bifrost_host }}:{{ bifrost_port }} (8080 занят
+# guardrails-llm-filter), состояние — в {{ bifrost_state_dir }}.
+# ============================================================================
+
+- name: Проверить, установлен ли bifrost
+  ansible.builtin.stat:
+    path: "{{ bifrost_bin }}"
+  register: bifrost_stat
+
+- name: Установить bifrost (LLM-шлюз, бинарник)
+  when: (not bifrost_stat.stat.exists) or (app_update | bool)
+  block:
+    - name: Узнать последнюю версию bifrost
+      ansible.builtin.uri:
+        url: "{{ bifrost_release_url }}"
+        return_content: true
+        headers:
+          User-Agent: "{{ http_user_agent }}"
+      register: bifrost_release
+      retries: 3
+      delay: 5
+      until: bifrost_release is succeeded
+      changed_when: false
+
+    - name: Проверить, что сервис отдал версию bifrost
+      ansible.builtin.assert:
+        that:
+          - >-
+            bifrost_release.json.name | default('')
+            | regex_findall('^v[0-9]+\.[0-9]+\.[0-9]+') | length == 1
+        fail_msg: >-
+          getbifrost.ai/latest-release не отдал версию в формате vX.Y.Z
+          ({{ bifrost_release.json | default({}) }}); установка остановлена.
+        quiet: true
+
+    - name: Определить версию и адреса bifrost
+      ansible.builtin.set_fact:
+        bifrost_version: "{{ bifrost_release.json.name }}"
+        bifrost_url: "{{ bifrost_download_base }}/{{ bifrost_release.json.name }}/linux/{{ bifrost_arch }}/{{ bifrost_asset }}"
+        bifrost_checksum_url: "{{ bifrost_download_base }}/{{ bifrost_release.json.name }}/linux/{{ bifrost_arch }}/{{ bifrost_asset }}.sha256"
+
+    - name: Узнать sha256 бинарника bifrost
+      ansible.builtin.uri:
+        url: "{{ bifrost_checksum_url }}"
+        return_content: true
+        headers:
+          User-Agent: "{{ http_user_agent }}"
+      register: bifrost_checksum
+      changed_when: false
+
+    - name: Проверить, что получен sha256 bifrost
+      ansible.builtin.assert:
+        that:
+          - >-
+            bifrost_checksum.content | default('') | trim
+            | regex_findall('^[0-9a-f]{64}\s') | length == 1
+        fail_msg: >-
+          Не удалось прочитать sha256 из {{ bifrost_checksum_url }};
+          установка остановлена, чтобы не поставить битый бинарник.
+        quiet: true
+
+    - name: Скачать и установить bifrost
+      become: true
+      ansible.builtin.get_url:
+        url: "{{ bifrost_url }}"
+        dest: "{{ bifrost_bin }}"
+        checksum: "sha256:{{ bifrost_checksum.content.split()[0] }}"
+        mode: "0755"
+        owner: root
+        group: root
+      register: bifrost_download
+
+# --- systemd ----------------------------------------------------------------
+# Запуск не «ручной»: бинарник — обычный foreground-процесс, поэтому юнит
+# Type=simple. Порт 8081, чтобы не пересечься с guardrails-llm-filter (8080).
+- name: Создать системного пользователя bifrost
+  become: true
+  ansible.builtin.user:
+    name: "{{ bifrost_user }}"
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+    home: "{{ bifrost_state_dir }}"
+
+- name: Положить unit-файл сервиса bifrost
+  become: true
+  ansible.builtin.template:
+    src: bifrost.service.j2
+    dest: "{{ bifrost_unit_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Перезапустить bifrost
+
+- name: Включить сервис bifrost в автозапуск и запустить
+  become: true
+  ansible.builtin.systemd_service:
+    name: "{{ bifrost_service_name }}.service"
+    enabled: true
+    state: started
+    daemon_reload: true
+
+# Обновление бинарника не меняет unit-файл, поэтому handler его не ловит:
+# перезапускаем явно, чтобы сервис работал уже новой версией. На первом
+# прогоне get_url тоже changed — лишний рестарт на секунду, зато не нужно
+# выяснять, был ли сервис запущен раньше.
+- name: Перезапустить bifrost после обновления бинарника
+  become: true
+  ansible.builtin.systemd_service:
+    name: "{{ bifrost_service_name }}.service"
+    state: restarted
+  when: bifrost_download is defined and bifrost_download is changed
+
+- name: Дождаться готовности bifrost
+  ansible.builtin.uri:
+    url: "{{ bifrost_health_url }}"
+    status_code: 200
+  register: bifrost_health
+  until: bifrost_health.status | default(0) == 200
+  retries: 60
+  delay: 2
+  changed_when: false
+  # В --check сервис не поднимается, поэтому проверку пропускаем.
+  when: not ansible_check_mode

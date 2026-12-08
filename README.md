@@ -815,6 +815,7 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [opencode-mem](https://github.com/tickernelz/opencode-mem) — локальная память для opencode: Turso/libSQL с векторным поиском, локальные эмбеддинги, авто-захват и web-UI.
 - [mcpc](https://github.com/apify/mcpc) — CLI-клиент MCP: подключение к серверу и вызов его tools/resources из терминала без агента.
 - [sentry](https://github.com/getsentry/toolkit) — Sentry CLI и stdio-MCP: разбор ошибок, события, трейсы и проекты Sentry, в том числе self-hosted.
+- [Bifrost](https://github.com/maximhq/bifrost) — OpenAI-совместимый LLM-шлюз: маршрутизация, fallback, virtual keys с бюджетами, MCP-шлюз, web UI и OTel (бинарник + systemd-юнит).
 - [stealth-browser-mcp](https://github.com/vibheksoni/stealth-browser-mcp) — MCP-сервер браузера для AI-агентов: навигация, DOM и перехват сети через CDP.
 - [Google Chrome](https://www.google.com/chrome/) — официальный .deb-пакет (нужен stealth-browser-mcp).
 - [T3 Code](https://github.com/pingdotgg/t3code) — графический пульт к coding-агентам (desktop, web, мобильные клиенты).
@@ -2236,7 +2237,7 @@ playbook'ов (почему и как поставить в конкретном
 
 ---
 
-## herdr-app, pitwall, muxin, Maestro, ThinkRail, rtk, ocr, sentry, mcpc, opencode-mem, stealth-browser-mcp, Playwright, Scrapling, obscura, T3 Code, Caprock, Ouroboros, Orca и Claude-BugHunter — инструменты для AI-агентов
+## herdr-app, pitwall, muxin, Maestro, ThinkRail, rtk, ocr, sentry, Bifrost, mcpc, opencode-mem, stealth-browser-mcp, Playwright, Scrapling, obscura, T3 Code, Caprock, Ouroboros, Orca и Claude-BugHunter — инструменты для AI-агентов
 
 Роль `ai_tools` ставит CLI, усиливающие coding-агентов (opencode и др.),
 локальную память, MCP-сервер браузера, Playwright, Scrapling, headless-браузер
@@ -2315,6 +2316,22 @@ npm-пакет качает сам opencode, роль регистрирует �
   `binaries` на месте, а роль сверяет `checksum` при скачивании. Идемпотентность
   — по наличию `/usr/local/bin/sentry`; обновление — `-e app_update=true`.
   Ассет только linux/amd64.
+- **Bifrost** (`maximhq/bifrost`) — OpenAI-совместимый LLM-шлюз: маршрутизация
+  к 10 000+ моделям, автоматический fallback, virtual keys с бюджетами,
+  MCP-шлюз, встроенный web UI и OTel. Guardrails (маскирование PII и
+  секретов) — Enterprise-функция, в OSS-бинарнике её нет, поэтому подмена
+  ПДн остаётся на `guardrails-llm-filter`. Плейбук ставит бинарник
+  `bifrost-http` в `/usr/local/bin`: upstream публикует его на
+  `downloads.getmaxim.ai`, а `npx -y @maximhq/bifrost` — лишь загрузчик
+  того же файла; GitHub-релизы ассетов не содержат. Версия берётся из
+  `getbifrost.ai/latest-release`, sha256 — из `<asset>.sha256` рядом
+  с бинарником и сверяется при скачивании. Идемпотентность — по наличию
+  `/usr/local/bin/bifrost-http`; обновление — `-e app_update=true`.
+  Роль ставит systemd-юнит `bifrost.service` (`User=bifrost`,
+  `StateDirectory` → `/var/lib/bifrost`), включает автозапуск и ждёт
+  `/health`. Сервис слушает `127.0.0.1:8081` (8080 занят
+  guardrails-llm-filter); провайдеры и ключи настраиваются в web UI,
+  конфиг плейбук не пишет.
 - **ocr** (`alibaba/open-code-review`) — AI-ревью по git-диффу: читает diff,
   отдаёт изменённые файлы выбранной модели через агент с tools (дочитывает
   файл целиком, ищет по коду, смотрит соседние изменения) и печатает

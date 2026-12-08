@@ -10,3 +10,11 @@
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts['user_uid'] }}"
   failed_when: false
+
+# Перезапуск Bifrost после изменения unit-файла (системный юнит, не user).
+- name: Перезапустить bifrost
+  become: true
+  ansible.builtin.systemd_service:
+    name: "{{ bifrost_service_name }}.service"
+    state: restarted
+    daemon_reload: true
