@@ -144,6 +144,7 @@
         - "{{ pipx_bin_dir }}/herdr-core --version"
         - "{{ bin_dir }}/rtk --version"
         - "{{ bin_dir }}/ocr version"
+        - "test -x {{ bin_dir }}/bifrost-http"
         - "/usr/bin/google-chrome --version"
         - "{{ pipx_bin_dir }}/playwright --version"
         - "{{ pipx_bin_dir }}/scrapling --version"

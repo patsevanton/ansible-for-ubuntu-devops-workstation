@@ -20,6 +20,13 @@
     file: sentry.yml
   when: sentry_install | bool
 
+# Bifrost — LLM-шлюз: бинарник bifrost-http и systemd-юнит; провайдеры,
+# ключи и guardrails остаются на настройку в web UI.
+- name: Установить Bifrost (LLM-шлюз, бинарник)
+  ansible.builtin.include_tasks:
+    file: bifrost.yml
+  when: bifrost_install | bool
+
 # kaeru-mcp — демон, поэтому после бинарника нужен юнит. В ssh-сессии без
 # systemd-linger enable проходит, а старт может не подняться: ошибки старта не
 # валят плейбук, запуск остаётся за пользователем.

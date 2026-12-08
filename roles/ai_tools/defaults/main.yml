@@ -146,6 +146,40 @@ sentry_bin: "{{ bin_dir }}/sentry"
 sentry_registry_url: "https://release-registry.services.sentry.io/apps/sentry/latest"
 sentry_asset: sentry-linux-x64.gz
 
+# --- Bifrost: LLM-шлюз (бинарник + systemd) ---------------------------------
+# Bifrost — OpenAI-совместимый шлюз к 10 000+ моделям: маршрутизация,
+# автоматический fallback, virtual keys с бюджетами, MCP-шлюз, встроенный
+# web UI и OTel. Guardrails (маскирование PII и секретов) — Enterprise-
+# функция, в OSS её нет: подмена ПДн остаётся на guardrails-llm-filter.
+#
+# GitHub-релизы ассетов не содержат, но upstream публикует готовый бинарник
+# bifrost-http на своём CDN. `npx -y @maximhq/bifrost` — не сервер, а
+# загрузчик того же файла, поэтому ставим бинарник напрямую. Актуальную
+# версию отдаёт JSON getbifrost.ai/latest-release, sha256 лежит рядом с
+# бинарником как <asset>.sha256.
+#
+# Ставится бинарник и systemd-юнит: сервис слушает 127.0.0.1:8081 (порт
+# 8080 занят guardrails-llm-filter), состояние — в /var/lib/bifrost.
+# Провайдеры, ключи и guardrails не настраиваются: это делается в web UI.
+bifrost_install: true
+bifrost_bin: "{{ bin_dir }}/bifrost-http"
+bifrost_release_url: https://getbifrost.ai/latest-release
+bifrost_download_base: https://downloads.getmaxim.ai/bifrost
+bifrost_asset: bifrost-http
+bifrost_arch: "{{ 'amd64' if ansible_facts['architecture'] in ['x86_64', 'amd64'] else 'arm64' }}"
+
+# --- Bifrost: systemd -------------------------------------------------------
+# Сервисный пользователь без логина: бинарнику нужен только app-dir.
+# StateDirectory создаёт /var/lib/bifrost с нужным владельцем под SQLite
+# (config.db, logs.db); при ProtectSystem=strict остальная система read-only.
+bifrost_service_name: bifrost
+bifrost_unit_path: "/etc/systemd/system/{{ bifrost_service_name }}.service"
+bifrost_user: bifrost
+bifrost_state_dir: /var/lib/bifrost
+bifrost_host: 127.0.0.1
+bifrost_port: 8081
+bifrost_health_url: "http://{{ bifrost_host }}:{{ bifrost_port }}/health"
+
 # --- kaeru: память агентов на графе (демон + systemd --user) ----------------
 # kaeru-mcp — локальный демон памяти для LLM-агентов: типизированный граф
 # (CozoDB) с двумя слоями (рабочий/архивный), историей утверждений и отзывов,
