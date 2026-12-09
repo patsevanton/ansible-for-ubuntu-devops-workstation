@@ -19,6 +19,10 @@ opencode_agents_md_src: AGENTS.md
 opencode_agents_md_file: "{{ opencode_config_dir }}/AGENTS.md"
 
 opencode_registry: https://registry.npmjs.org
+# Версию спрашиваем у родительского @opencode/cli: он публикуется последним
+# и жёстко пинит версии платформенных пакетов, поэтому служит маркером
+# готового релиза. У @opencode/cli-<target> dist-tag latest уезжает вперёд
+# на время релиза, и его tarball в этот момент отдаёт 404.
+opencode_meta_url: "{{ opencode_registry }}/@opencode/cli/latest"
 opencode_package: "{{ opencode_registry }}/@opencode/cli-{{ opencode_target }}"
-opencode_meta_url: "{{ opencode_package }}/latest"
 opencode_url: "{{ opencode_package }}/-/cli-{{ opencode_target }}-{{ opencode_version }}.tgz"
