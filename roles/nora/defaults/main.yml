@@ -76,6 +76,11 @@ nora_data_dir: /var/lib/nora
 nora_upstream_inside_hosts:
   - https://registry.terraform.io:443
   - https://releases.hashicorp.com:443
+  # Провайдеры сторонних namespace: registry отдаёт download_url на GitHub
+  # Releases (например, mrparkers/keycloak → github.com, затем redirect на
+  # release-assets.githubusercontent.com). Оба хоста у NetBird тоже fake-IP.
+  - https://github.com:443
+  - https://release-assets.githubusercontent.com:443
 
 # --- Terraform-провайдеры (caching proxy) -----------------------------------
 # Включить proxy-only реестр Terraform (бинарники провайдеров кэшируются,
