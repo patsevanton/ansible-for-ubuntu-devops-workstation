@@ -46,6 +46,16 @@ kubernetes_binaries:
     url: "https://github.com/cilium/cilium-cli/releases/download/{tag}/cilium-linux-amd64.tar.gz"
     archive: tar
     member: cilium
+  # hubble — CLI наблюдаемости Cilium: потоки между подами и сервисами, статус
+  # relay и UI, фильтры по verdict/namespace/protocol. Нужен установленный
+  # Cilium с включённым Hubble; локально работают version и --help. Релиз —
+  # hubble-linux-amd64.tar.gz без версии в имени, бинарник hubble в корне.
+  - name: hubble
+    source: github
+    repo: cilium/hubble
+    url: "https://github.com/cilium/hubble/releases/download/{tag}/hubble-linux-amd64.tar.gz"
+    archive: tar
+    member: hubble
   # k9s ставится не бинарником, а официальным .deb (см. kubernetes_github_debs
   # ниже): у релиза есть пакет k9s_linux_amd64.deb, поэтому версия видна в dpkg.
   - name: kustomize
