@@ -41,6 +41,9 @@
       ansible.builtin.set_fact:
         opencode_target: "{{ 'linux-x64' if opencode_avx2.rc == 0 else 'linux-x64-baseline' }}"
 
+    # Версия берётся из родительского @opencode/cli, а не из платформенного
+    # пакета: платформенные сборки публикуются раньше, и их latest на время
+    # релиза опережает уже существующие tarball'ы (см. defaults/main.yml).
     - name: Узнать актуальную версию opencode в npm-реестре
       ansible.builtin.uri:
         url: "{{ opencode_meta_url }}"
