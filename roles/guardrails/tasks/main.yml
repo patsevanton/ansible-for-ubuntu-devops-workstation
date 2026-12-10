@@ -66,7 +66,7 @@
 
 - name: Дождаться готовности config API guardrails
   ansible.builtin.uri:
-    url: "http://{{ guardrails_metrics_bind }}/v1/rules"
+    url: "http://{{ guardrails_api_bind }}/v1/rules"
     return_content: true
   register: guardrails_rules
   until: guardrails_rules.status | default(0) == 200
@@ -87,7 +87,7 @@
 - name: Выключить маскировку для правил из guardrails_disabled_rules
   when: guardrails_rules_to_disable | length > 0
   ansible.builtin.uri:
-    url: "http://{{ guardrails_metrics_bind }}/v1/rules"
+    url: "http://{{ guardrails_api_bind }}/v1/rules"
     method: PATCH
     body_format: json
     body:

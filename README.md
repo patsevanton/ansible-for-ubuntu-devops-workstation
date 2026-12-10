@@ -31,8 +31,13 @@ Ansible-плейбук, который превращает чистую Ubuntu-
 sudo apt update
 sudo apt install -y ansible-core python3-apt
 
-# 2. Запуск плейбука (пароль sudo спросит сам)
+# 2. Секреты LLM-провайдеров для Bifrost (polza.ai и aitunnel.ru)
 cd ansible-for-ubuntu-devops-workstation
+cp vars/secrets.yml.example vars/secrets.yml
+chmod 600 vars/secrets.yml
+$EDITOR vars/secrets.yml
+
+# 3. Запуск плейбука (пароль sudo спросит сам)
 ansible-playbook -K playbook.yml
 ```
 
@@ -1222,10 +1227,16 @@ netbird-ui                      # графический клиент
 
 - зависит от `docker.service` (`After`/`Requires`) — поднимается после Docker;
 - перед запуском снимает старый контейнер (`docker rm -f guardrails`);
-- запускает контейнер с пробросом портов **только на loopback**:
-  `127.0.0.1:8080` (прокси) и `127.0.0.1:9080` (config API и веб-консоль);
+- запускает контейнер с `--network host`: только так он достаёт до Bifrost,
+  который слушает loopback хоста; порты задаются переменными
+  `GUARDRAILS_LISTEN_ADDR=127.0.0.1:8080` (прокси),
+  `GUARDRAILS_API_ADDR=127.0.0.1:9080` (config API и веб-консоль) и
+  `GUARDRAILS_GRPC_ADDR=127.0.0.1:9000` (management gRPC);
+- порт метрик `:9090` (`GUARDRAILS_METRICS_PORT`) принимает только номер,
+  поэтому виден в локальной сети — там только счётчики, без PII;
 - включает аудит запросов (`GUARDRAILS_AUDIT_ENABLED=true`);
-- пересылает запросы на `GUARDRAILS_UPSTREAM_BASE_URL=https://api.aitunnel.ru`;
+- пересылает запросы на `GUARDRAILS_UPSTREAM_BASE_URL=http://127.0.0.1:8081`
+  (локальный Bifrost);
 - при старте применяет политику правил детекции (`ExecStartPost` →
   `/usr/local/sbin/guardrails-apply-policy`) — выключает правила из
   `guardrails_disabled_rules`;
@@ -1234,13 +1245,16 @@ netbird-ui                      # графический клиент
 Настройки (порты, upstream, аудит, образ) задаются в
 `roles/guardrails/defaults/main.yml`.
 
-Upstream у контейнера один, поэтому прокси обслуживает одного провайдера —
-`aitunnel`. В `~/.config/opencode/opencode.jsonc` у провайдера `aitunnel` стоит
-`baseURL: http://127.0.0.1:8080/v1`, и его запросы идут через маскирование.
-Блок `nosize` в том же файле закомментирован: через guardrails он больше не
-ходит, а без прокси его трафик не маскировался бы. Второй провайдер требует
-второго инстанса прокси — свой порт, свой `GUARDRAILS_UPSTREAM_BASE_URL` и
-свой `baseURL` в конфиге opencode.
+Цепочка целиком: opencode → guardrails (`127.0.0.1:8080/v1`) → Bifrost
+(`127.0.0.1:8081`) → polza.ai, при ошибках polza — aitunnel.ru. Маскирование
+PII и секретов происходит до шлюза, поэтому провайдер видит только
+плейсхолдеры. Upstream у контейнера один — Bifrost, поэтому второй провайдер
+не требует второго инстанса прокси: маршрутизацию и fallback решает шлюз.
+
+В `~/.config/opencode/opencode.jsonc` провайдер смотрит на
+`baseURL: http://127.0.0.1:8080/v1`; имя провайдера и списка моделей на
+маршрутизацию не влияет. Плейбук этот файл не правит — готовый блок и
+описание шлюза в разделе «Bifrost».
 
 Политика правил тоже живёт в `roles/guardrails/defaults/main.yml`
 (`guardrails_disabled_rules`): по умолчанию выключена маскировка IPv4
@@ -1285,8 +1299,10 @@ journalctl -u guardrails-llm-filter -f
 docker ps --filter name=guardrails
 curl -s http://127.0.0.1:9080/    # веб-консоль и config API
 curl -s "http://127.0.0.1:9080/v1/audit/records?limit=1"  # аудит: плейсхолдеры и оригиналы
-curl -s http://127.0.0.1:8080/v1/models \
-  -H "Authorization: Bearer $AITUNNEL_API_KEY"   # прокси видит aitunnel
+curl -s http://127.0.0.1:8080/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model":"deepseek-v4.1-flash-1017","messages":[{"role":"user","content":"ping"}]}' \
+  | jq -r '.choices[0].message.content'   # маскирование → Bifrost → провайдер
 ```
 
 Юнит кладётся из шаблона, поэтому правки в
@@ -1299,6 +1315,119 @@ curl -s http://127.0.0.1:8080/v1/models \
 docker pull ghcr.io/cloud-ru-tech/guardrails-llm-filter:latest
 sudo systemctl restart guardrails-llm-filter
 ```
+
+---
+
+## Bifrost (LLM-шлюз: polza.ai и fallback на aitunnel.ru)
+
+Роль `ai_tools` ставит `bifrost-http` и системный юнит `bifrost.service`.
+Шлюз слушает `127.0.0.1:8081`, состояние — `/var/lib/bifrost`. Через него
+идёт весь трафик от guardrails: guardrails маскирует PII, Bifrost выбирает
+провайдера.
+
+Что задаёт плейбук:
+
+- **`config.json`** (`/var/lib/bifrost/config.json`) — декларативный источник
+  истины. Рядом лежит SQLite `config.db`: без него текущий Bifrost не
+  поднимает `governance.routing_rules` (падает с `config store is required`),
+  поэтому `config_store.enabled: true`, но `source_of_truth: config.json` —
+  при старте побеждает файл, правки через web UI не переживают перезапуск.
+  Изменения — через `roles/ai_tools/defaults/main.yml` и перезапуск сервиса.
+- **Провайдеры** `polza` и `aitunnel` — OpenAI-совместимые custom providers
+  (`base_provider_type: openai`) с base URL `https://polza.ai/api` и
+  `https://api.aitunnel.ru`. Путь `/v1/chat/completions` Bifrost дописывает
+  сам, поэтому `/v1` в base URL не входит.
+- **Маршрутизация**: правило `polza-with-aitunnel-fallback` с
+  `cel_expression: "true"`, target `polza` (вес 1.0) и
+  `fallbacks: ["aitunnel/"]`. Запись `aitunnel/` сохраняет входящее имя
+  модели; fallback срабатывает на ошибку провайдера — 5xx, 429, таймаут,
+  сеть, неверный ключ. Ошибку самого запроса (400) он не перекрывает:
+  другой провайдер её не исправит.
+- **Aliases моделей**: у провайдеров разные id, поэтому на ключе каждого
+  задан словарь `aliases` (логическое имя → реальный id). Словарь —
+  `bifrost_models` в `roles/ai_tools/defaults/main.yml`; новая модель
+  добавляется одной записью:
+
+  ```yaml
+  bifrost_models:
+    deepseek-v4.1-flash-1017:
+      polza: deepseek/deepseek-v4.1-flash-1017
+      aitunnel: deepseek-v4.1-flash-1017
+  ```
+
+- **Ключи** в `config.json` не попадают: там ссылки `env.POLZA_API_KEY` и
+  `env.AITUNNEL_API_KEY`. Значения — в `/etc/bifrost/bifrost.env` (владелец
+  `bifrost`, права `0600`), файл собирается из `vars/secrets.yml` с
+  `no_log: true`.
+
+### Секреты
+
+```bash
+cp vars/secrets.yml.example vars/secrets.yml
+chmod 600 vars/secrets.yml
+$EDITOR vars/secrets.yml   # polza_api_key, aitunnel_api_key
+```
+
+`vars/secrets.yml` в `.gitignore`. Если файла нет или ключи пустые, роль
+`ai_tools` останавливается с подсказкой: молча поднимать шлюз без
+провайдеров она не станет.
+
+### Конфиг opencode
+
+Плейбук `~/.config/opencode/opencode.jsonc` не меняет. Блок для ручной
+вставки — провайдер смотрит на guardrails, а не на Bifrost напрямую:
+
+```jsonc
+"providers": {
+  "bifrost": {
+    "package": "aisdk:@ai-sdk/openai-compatible",
+    "settings": {
+      "baseURL": "http://127.0.0.1:8080/v1",
+      "apiKey": "unused"
+    },
+    "models": {
+      "deepseek-v4.1-flash-1017": { "name": "deepseek-v4.1-flash-1017" }
+    }
+  }
+}
+```
+
+`apiKey` может быть любым: проверка ключей на `/v1/*` у Bifrost отключена
+(`client.enforce_auth_on_inference: false`), доступ ограничен loopback.
+Старый ключ `governance.auth_config.disable_auth_on_inference` из прежних
+версий Bifrost игнорируется — с ним запросы получают
+`virtual key is required`.
+
+### Проверка
+
+```bash
+systemctl status bifrost
+journalctl -u bifrost -f
+curl -s http://127.0.0.1:8081/health
+
+curl -s http://127.0.0.1:8080/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model":"deepseek-v4.1-flash-1017","messages":[{"role":"user","content":"ping"}]}' \
+  | jq -r '.choices[0].message.content'
+```
+
+Провайдера, который обслужил запрос, показывает ответ Bifrost в
+`extra_fields.provider` (например, `... | jq -r '.extra_fields.provider'`).
+Fallback проверяется так: временно
+испортить `polza_api_key` в `vars/secrets.yml`, прогнать
+`ansible-playbook -K playbook.yml --tags ai-tools`, повторить запрос —
+ответ должен прийти, а в логах быть `aitunnel`.
+
+### Что осталось за рамками
+
+- `source_of_truth: config.json` делает файл авторитетным, но web UI всё
+  равно пишет в SQLite: правки из UI видны до перезапуска и затем
+  откатываются. Если понадобится менять конфиг без прогона плейбука —
+  убрать `source_of_truth` и работать через UI/API.
+- Virtual keys, бюджеты и лимиты Bifrost не настраиваются: доступ и так
+  ограничен loopback, а учёт расходов ведут сами провайдеры.
+- Порт метрик guardrails `:9090` слушает все интерфейсы (переменная
+  принимает только номер). Там счётчики, без PII.
 
 ---
 
@@ -2329,10 +2458,14 @@ npm-пакет качает сам opencode, роль регистрирует �
   с бинарником и сверяется при скачивании. Идемпотентность — по наличию
   `/usr/local/bin/bifrost-http`; обновление — `-e app_update=true`.
   Роль ставит systemd-юнит `bifrost.service` (`User=bifrost`,
-  `StateDirectory` → `/var/lib/bifrost`), включает автозапуск и ждёт
-  `/health`. Сервис слушает `127.0.0.1:8081` (8080 занят
-  guardrails-llm-filter); провайдеры и ключи настраиваются в web UI,
-  конфиг плейбук не пишет.
+  `StateDirectory` → `/var/lib/bifrost`, `EnvironmentFile` →
+  `/etc/bifrost/bifrost.env`), включает автозапуск и ждёт `/health`.
+  Сервис слушает `127.0.0.1:8081` (8080 занят guardrails-llm-filter).
+  Провайдеры `polza` и `aitunnel`, правило fallback и aliases моделей
+  описаны декларативно в `config.json` (шаблон
+  `roles/ai_tools/templates/bifrost-config.json.j2`); файл синхронизируется
+  с SQLite `config.db` и остаётся источником истины. Ключи — только
+  в `vars/secrets.yml` → env-файл. Подробности — в разделе «Bifrost».
 - **ocr** (`alibaba/open-code-review`) — AI-ревью по git-диффу: читает diff,
   отдаёт изменённые файлы выбранной модели через агент с tools (дочитывает
   файл целиком, ищет по коду, смотрит соседние изменения) и печатает
@@ -2403,6 +2536,11 @@ mcpc close @<сессия>         # закрыть сессию
   оценку `0.5*cos + 0.3*tags + 0.2*keyword`; у записи без тегов потолок ~0.7,
   реальные значения релевантных пар 0.28–0.47, поэтому дефолтный `0.6` не
   пропускает ни одного результата.
+- **авто-захват** — пара `opencodeProvider: "bifrost"` и
+  `opencodeModel: "inherit"`. Имя провайдера должно совпадать с ключом в
+  `"providers"` файла `opencode.jsonc`; трафик идёт через guardrails →
+  Bifrost → polza.ai. Без этой пары плагин не делает сводки, а с `inherit`
+  берёт модель текущей сессии, поэтому маппинг имён polza↔aitunnel не нужен.
 
 Модель скачивается заранее задачей плейбука (через `transformers` из
 npm-кэша плагина), чтобы первый поиск не ждал загрузку. Замер на 50 фактах и

@@ -20,8 +20,9 @@
     file: sentry.yml
   when: sentry_install | bool
 
-# Bifrost — LLM-шлюз: бинарник bifrost-http и systemd-юнит; провайдеры,
-# ключи и guardrails остаются на настройку в web UI.
+# Bifrost — LLM-шлюз: бинарник bifrost-http, systemd-юнит, config.json с
+# провайдерами polza/aitunnel и правилом fallback, env-файл с ключами.
+# Ключи берутся из vars/secrets.yml (в .gitignore).
 - name: Установить Bifrost (LLM-шлюз, бинарник)
   ansible.builtin.include_tasks:
     file: bifrost.yml

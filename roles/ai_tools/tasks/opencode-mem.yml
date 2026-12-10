@@ -59,6 +59,22 @@
     regexp: '^\s*"similarityThreshold":.*$'
     line: '  "similarityThreshold": {{ opencode_mem_similarity_threshold }},'
 
+# Без этой пары плагин не делает авто-захват (getAutoCaptureProviderStatus).
+# Провайдер должен совпадать с ключом в "providers" файла opencode.jsonc.
+- name: Задать провайдера авто-захвата opencode-mem
+  ansible.builtin.lineinfile:
+    path: "{{ opencode_mem_config_file }}"
+    regexp: '^\s*"opencodeProvider":.*$'
+    line: '  "opencodeProvider": "{{ opencode_mem_opencode_provider }}",'
+    insertafter: '^\s*"similarityThreshold":.*$'
+
+- name: Задать модель авто-захвата opencode-mem
+  ansible.builtin.lineinfile:
+    path: "{{ opencode_mem_config_file }}"
+    regexp: '^\s*"opencodeModel":.*$'
+    line: '  "opencodeModel": "{{ opencode_mem_opencode_model }}",'
+    insertafter: '^\s*"opencodeProvider":.*$'
+
 # --- Модель эмбеддингов -----------------------------------------------------
 # transformers берём из npm-кэша плагина: своей копии не ставим, версия та же,
 # что использует сам opencode-mem. Если пакет ещё не скачался, шаг

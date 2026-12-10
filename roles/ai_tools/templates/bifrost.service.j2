@@ -12,9 +12,12 @@ Wants=network-online.target
 Type=simple
 User={{ bifrost_user }}
 Group={{ bifrost_user }}
-# /var/lib/bifrost: SQLite config.db и logs.db. Каталог создаёт systemd
-# и сам выставляет владельца, поэтому отдельный mkdir в роли не нужен.
+# /var/lib/bifrost: config.json, SQLite config.db (governance) и logs.db.
+# Каталог создаёт systemd и сам выставляет владельца.
 StateDirectory={{ bifrost_state_dir | basename }}
+# Ключи провайдеров лежат только здесь; в config.json стоят ссылки
+# env.POLZA_API_KEY / env.AITUNNEL_API_KEY.
+EnvironmentFile={{ bifrost_env_file }}
 ExecStart={{ bifrost_bin }} -app-dir {{ bifrost_state_dir }} -host {{ bifrost_host }} -port {{ bifrost_port }} -log-style json
 Restart=always
 RestartSec=2
