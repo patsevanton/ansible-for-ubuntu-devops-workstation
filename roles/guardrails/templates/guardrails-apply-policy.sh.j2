@@ -9,7 +9,7 @@
 
 set -u
 
-api_url="http://{{ guardrails_metrics_bind }}/v1/rules"
+api_url="http://{{ guardrails_api_bind }}/v1/rules"
 body='{"ids":{{ guardrails_disabled_rules | to_json }},"enabled":false}'
 
 # Ждём config API, пока контейнер поднимается (не дольше TimeoutStartSec).

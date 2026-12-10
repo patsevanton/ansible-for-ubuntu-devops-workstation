@@ -12,10 +12,48 @@
 # Обновление — `-e app_update=true`: тег и сумма запрашиваются заново,
 # get_url переустанавливает файл только при смене суммы.
 #
-# Провайдеры, ключи и guardrails не настраиваются: это делается в web UI.
+# Провайдеры и правило fallback описаны декларативно в config.json
+# (шаблон bifrost-config.json.j2). config_store включён: без SQLite Bifrost
+# не поднимает governance.routing_rules. Файл при этом остаётся источником
+# истины (source_of_truth: config.json), поэтому правки через web UI не
+# переживают перезапуск. Ключи в файл не попадают: в config.json
+# стоят ссылки env.POLZA_API_KEY / env.AITUNNEL_API_KEY, значения приходят
+# из /etc/bifrost/bifrost.env (0600) — он шаблонится из vars/secrets.yml.
 # Юнит слушает {{ bifrost_host }}:{{ bifrost_port }} (8080 занят
 # guardrails-llm-filter), состояние — в {{ bifrost_state_dir }}.
 # ============================================================================
+
+# --- секреты провайдеров ----------------------------------------------------
+# Файл секретов обязателен: без ключей провайдеры в config.json нерабочие,
+# а молча поднимать шлюз без провайдеров хуже, чем остановиться с подсказкой.
+- name: Проверить наличие файла секретов LLM
+  ansible.builtin.stat:
+    path: "{{ bifrost_secrets_file }}"
+  register: bifrost_secrets_stat
+
+- name: Объяснить, как создать файл секретов LLM
+  ansible.builtin.assert:
+    that:
+      - bifrost_secrets_stat.stat.exists
+    fail_msg: >-
+      Нет файла {{ bifrost_secrets_file }}. Скопируйте vars/secrets.yml.example
+      в vars/secrets.yml и впишите polza_api_key и aitunnel_api_key.
+    quiet: true
+
+- name: Прочитать секреты провайдеров LLM
+  ansible.builtin.include_vars:
+    file: "{{ bifrost_secrets_file }}"
+    name: bifrost_secrets
+
+- name: Проверить, что ключи polza и aitunnel заданы
+  ansible.builtin.assert:
+    that:
+      - bifrost_secrets.polza_api_key | default('') | length > 0
+      - bifrost_secrets.aitunnel_api_key | default('') | length > 0
+    fail_msg: >-
+      В {{ bifrost_secrets_file }} пустые polza_api_key или aitunnel_api_key;
+      впишите ключи из личных кабинетов polza.ai и aitunnel.ru.
+    quiet: true
 
 - name: Проверить, установлен ли bifrost
   ansible.builtin.stat:
@@ -96,6 +134,48 @@
     shell: /usr/sbin/nologin
     create_home: false
     home: "{{ bifrost_state_dir }}"
+
+# StateDirectory в юните создаёт каталог только при старте сервиса, а
+# config.json кладётся до него — поэтому каталог создаётся здесь.
+- name: Создать каталог состояния bifrost
+  become: true
+  ansible.builtin.file:
+    path: "{{ bifrost_state_dir }}"
+    state: directory
+    owner: "{{ bifrost_user }}"
+    group: "{{ bifrost_user }}"
+    mode: "0750"
+
+- name: Создать каталог для env-файла bifrost
+  become: true
+  ansible.builtin.file:
+    path: "{{ bifrost_env_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Положить config.json bifrost (провайдеры и fallback)
+  become: true
+  ansible.builtin.template:
+    src: bifrost-config.json.j2
+    dest: "{{ bifrost_config_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Перезапустить bifrost
+
+# Ключи провайдеров: только в env-файле, 0600 и без вывода в лог Ansible.
+- name: Положить env-файл с ключами провайдеров
+  become: true
+  ansible.builtin.template:
+    src: bifrost.env.j2
+    dest: "{{ bifrost_env_file }}"
+    owner: "{{ bifrost_user }}"
+    group: "{{ bifrost_user }}"
+    mode: "0600"
+  no_log: true
+  notify: Перезапустить bifrost
 
 - name: Положить unit-файл сервиса bifrost
   become: true

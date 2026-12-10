@@ -8,9 +8,14 @@ Requires=docker.service
 
 [Service]
 ExecStartPre=-/usr/bin/docker rm -f {{ guardrails_container_name }}
+# --network host: контейнер должен достать до Bifrost на 127.0.0.1:8081.
+# Порты задаются не docker -p, а GUARDRAILS_*_ADDR ниже — все на loopback.
 ExecStart=/usr/bin/docker run --rm --name {{ guardrails_container_name }} \
-  -p {{ guardrails_proxy_bind }}:8080 \
-  -p {{ guardrails_metrics_bind }}:9080 \
+  --network host \
+  -e GUARDRAILS_LISTEN_ADDR={{ guardrails_proxy_bind }} \
+  -e GUARDRAILS_API_ADDR={{ guardrails_api_bind }} \
+  -e GUARDRAILS_GRPC_ADDR={{ guardrails_grpc_bind }} \
+  -e GUARDRAILS_METRICS_PORT={{ guardrails_metrics_port }} \
   -e GUARDRAILS_UPSTREAM_BASE_URL={{ guardrails_upstream_base_url }} \
   -e GUARDRAILS_AUDIT_ENABLED={{ guardrails_audit_enabled | lower }} \
   -e GUARDRAILS_AUDIT_STORE_MASKED_TEXTS={{ guardrails_audit_store_masked_texts | lower }} \

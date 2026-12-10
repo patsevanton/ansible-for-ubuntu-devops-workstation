@@ -10,5 +10,12 @@
   // 0.5*cos + 0.3*tags + 0.2*keyword (dist/services/turso/vector-search.js).
   // У записи без тегов потолок ~0.7, реальные значения релевантных пар
   // 0.28–0.47, поэтому дефолтный 0.6 не пропускает ничего.
-  "similarityThreshold": 0.25
+  "similarityThreshold": 0.25,
+
+  // Авто-захват: пара обязательна, иначе плагин не делает сводки.
+  // Провайдер — ключ из "providers" в opencode.jsonc; трафик идёт через
+  // guardrails → Bifrost → polza.ai. "inherit" — сводку делает модель
+  // текущей сессии, поэтому маппинг имён polza↔aitunnel не нужен.
+  "opencodeProvider": "bifrost",
+  "opencodeModel": "inherit"
 }

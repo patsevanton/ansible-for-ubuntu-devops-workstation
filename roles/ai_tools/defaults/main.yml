@@ -160,7 +160,18 @@ sentry_asset: sentry-linux-x64.gz
 #
 # Ставится бинарник и systemd-юнит: сервис слушает 127.0.0.1:8081 (порт
 # 8080 занят guardrails-llm-filter), состояние — в /var/lib/bifrost.
-# Провайдеры, ключи и guardrails не настраиваются: это делается в web UI.
+#
+# Провайдеры и правило fallback описаны декларативно в config.json
+# (шаблон bifrost-config.json.j2): при старте файл синхронизируется с SQLite
+# и остаётся источником истины (source_of_truth: config.json), поэтому правки
+# через web UI не переживают перезапуск. Ключи в файл не попадают: в config.json
+# стоят ссылки env.POLZA_API_KEY / env.AITUNNEL_API_KEY, значения приходят
+# из /etc/bifrost/bifrost.env (0600), который шаблонится из vars/secrets.yml.
+#
+# config_store включён вынужденно: в текущем Bifrost правила маршрутизации
+# (governance.routing_rules) без него не поднимаются —
+# "failed to initialize governance handler: config store is required".
+# SQLite лежит в /var/lib/bifrost/config.db и наружу не смотрит.
 bifrost_install: true
 bifrost_bin: "{{ bin_dir }}/bifrost-http"
 bifrost_release_url: https://getbifrost.ai/latest-release
@@ -179,6 +190,107 @@ bifrost_state_dir: /var/lib/bifrost
 bifrost_host: 127.0.0.1
 bifrost_port: 8081
 bifrost_health_url: "http://{{ bifrost_host }}:{{ bifrost_port }}/health"
+
+# --- Bifrost: провайдеры и маршрутизация ------------------------------------
+# Цепочка: клиент → guardrails (127.0.0.1:8080) → Bifrost (127.0.0.1:8081) →
+# polza.ai, при ошибке polza — aitunnel.ru.
+#
+# Оба провайдера OpenAI-совместимые, поэтому описаны как custom providers:
+# base_provider_type=openai и свой base_url. Bifrost для openai-base сам
+# дописывает к base_url путь /v1/chat/completions, поэтому /v1 в base_url
+# не входит: у polza путь целиком /api/v1/chat/completions.
+bifrost_secrets_file: "{{ playbook_dir }}/vars/secrets.yml"
+bifrost_env_dir: /etc/bifrost
+bifrost_env_file: "{{ bifrost_env_dir }}/bifrost.env"
+bifrost_config_file: "{{ bifrost_state_dir }}/config.json"
+bifrost_config_db: "{{ bifrost_state_dir }}/config.db"
+
+bifrost_polza_base_url: https://polza.ai/api
+bifrost_aitunnel_base_url: https://api.aitunnel.ru
+bifrost_primary_provider: polza
+bifrost_fallback_provider: aitunnel
+
+# Имена моделей у провайдеров различаются: polza использует id вида
+# <провайдер>/<модель>, aitunnel — короткий id. Клиент (opencode) шлёт
+# логическое имя, а Bifrost переводит его через aliases на ключе провайдера.
+# Новую модель добавляйте сюда одной записью: ключ — имя в клиенте.
+bifrost_models:
+  deepseek-v4.1-flash-1017:
+    polza: deepseek/deepseek-v4.1-flash-1017
+    aitunnel: deepseek-v4.1-flash-1017
+
+bifrost_polza_aliases: >-
+  {{ dict(bifrost_models.keys() | list
+          | zip(bifrost_models.values() | map(attribute='polza'))) }}
+bifrost_aitunnel_aliases: >-
+  {{ dict(bifrost_models.keys() | list
+          | zip(bifrost_models.values() | map(attribute='aitunnel'))) }}
+
+# Правило маршрутизации: 100% запросов идут в polza, при ошибке провайдера
+# (5xx, 429, таймаут, сеть, неверный ключ) Bifrost повторяет запрос в aitunnel.
+# Ошибку самого запроса (400) fallback не перекрывает: другой провайдер её
+# не исправит.
+bifrost_routing_rule_id: polza-with-aitunnel-fallback
+
+bifrost_config:
+  "$schema": https://www.getbifrost.ai/schema
+  # Секции из config.json переживают синхронизацию с SQLite: web UI может
+  # править конфиг, но при старте побеждает файл.
+  source_of_truth: config.json
+  client:
+    enable_logging: true
+    # Контент запросов в лог-стор Bifrost не пишем: запросы уже прошли
+    # маскирование в guardrails, но лишняя копия текста на диске не нужна.
+    disable_content_logging: true
+    # Клиент (opencode) шлёт произвольный Authorization; проверку ключей на
+    # /v1/* отключаем — доступ ограничен loopback. В текущем Bifrost это
+    # единственный работающий переключатель: governance.auth_config.
+    # disable_auth_on_inference из старых версий игнорируется.
+    enforce_auth_on_inference: false
+  governance:
+    routing_rules:
+      - id: "{{ bifrost_routing_rule_id }}"
+        name: "polza primary, aitunnel fallback"
+        cel_expression: "true"
+        targets:
+          - provider: "{{ bifrost_primary_provider }}"
+            weight: 1.0
+        # Строка "provider/" сохраняет входящее имя модели: клиент шлёт
+        # логическое имя, а alias провайдера переводит его в реальный id.
+        fallbacks:
+          - "{{ bifrost_fallback_provider }}/"
+  providers:
+    polza:
+      custom_provider_config:
+        base_provider_type: openai
+      network_config:
+        base_url: "{{ bifrost_polza_base_url }}"
+        default_request_timeout_in_seconds: 300
+        max_retries: 1
+      keys:
+        - name: polza-primary
+          value: env.POLZA_API_KEY
+          models: ["*"]
+          weight: 1.0
+          aliases: "{{ bifrost_polza_aliases }}"
+    aitunnel:
+      custom_provider_config:
+        base_provider_type: openai
+      network_config:
+        base_url: "{{ bifrost_aitunnel_base_url }}"
+        default_request_timeout_in_seconds: 300
+        max_retries: 1
+      keys:
+        - name: aitunnel-fallback
+          value: env.AITUNNEL_API_KEY
+          models: ["*"]
+          weight: 1.0
+          aliases: "{{ bifrost_aitunnel_aliases }}"
+  config_store:
+    enabled: true
+    type: sqlite
+    config:
+      path: "{{ bifrost_config_db }}"
 
 # --- kaeru: память агентов на графе (демон + systemd --user) ----------------
 # kaeru-mcp — локальный демон памяти для LLM-агентов: типизированный граф
@@ -591,3 +703,8 @@ opencode_mem_cache_dir: "{{ home_dir }}/.opencode-mem/data/.cache"
 opencode_mem_embedding_model: Xenova/bge-m3
 opencode_mem_embedding_dtype: q8
 opencode_mem_similarity_threshold: 0.25
+# Пара для авто-захвата: провайдер — ключ из "providers" в opencode.jsonc
+# (в примере README он называется bifrost), модель "inherit" — та же, что
+# ведёт сессию. Трафик идёт через guardrails → Bifrost → polza.ai.
+opencode_mem_opencode_provider: bifrost
+opencode_mem_opencode_model: inherit
