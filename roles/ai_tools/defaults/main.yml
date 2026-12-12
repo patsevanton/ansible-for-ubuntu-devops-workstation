@@ -592,8 +592,8 @@ google_chrome_deb_dir: "{{ tmp_dir }}/google-chrome"
 # PyPI-пакет называется browserstealthmcp: имя stealth-browser-mcp на PyPI
 # занято другим проектом и ставит не то. Шим в {{ pipx_bin_dir }} —
 # stealth-browser-mcp. Ставится через pipx (роль pipx_apps), sudo не нужен.
-# Идемпотентность: есть шим — не трогаем; обновление —
-# `pipx upgrade browserstealthmcp`.
+# Идемпотентность: есть шим — не трогаем; обновление — -e app_update=true
+# (или `pipx upgrade browserstealthmcp`).
 #
 # Браузер ставит эта же роль (google_chrome_install выше); если нужен другой
 # Chromium (например, Yandex), он задаётся переменной окружения
@@ -623,7 +623,8 @@ stealth_browser_mcp_bin: "{{ pipx_bin_dir }}/stealth-browser-mcp"
 # сборки НЕ качаются: `playwright install` не запускается, работаем через
 # системный Google Chrome из этой же роли. Команды CLI принимают
 # --channel chrome, в коде — chromium.launch(channel="chrome").
-# Колесо playwright ~54 МБ; обновление — `pipx upgrade playwright`.
+# Колесо playwright ~54 МБ; обновление — -e app_update=true
+# (или `pipx upgrade playwright`).
 playwright_install: true
 playwright_package: playwright
 
