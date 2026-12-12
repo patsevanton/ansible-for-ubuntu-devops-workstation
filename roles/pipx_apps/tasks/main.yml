@@ -2,6 +2,10 @@
 # ============================================================================
 # Роль pipx_apps: установка приложений из PyPI в изолированные окружения.
 # Вызывается через include_role с переменной pipx_apps.
+#
+# Обычный прогон ставит только отсутствующие приложения (проверка по шиму).
+# Режим обновления — -e app_update=true: тогда уже установленные приложения
+# обновляются через pipx upgrade.
 # ============================================================================
 
 - name: Проверить, что список pipx-приложений не пуст
@@ -30,3 +34,22 @@
   loop_control:
     label: "{{ item.item.name }}"
   changed_when: true
+
+# Режим обновления. pipx сам ничего не делает, если версия последняя, и пишет
+# «is already at latest version»; изменением считается только «upgraded
+# package». --include-injected подтягивает и пакеты из `pipx inject`, не
+# затирая их. Extras из имени пакета (scrapling[all]) отбрасываются: pipx
+# ищет venv по каноническому имени без extras и иначе не найдёт пакет.
+- name: Обновить Python-приложения через pipx
+  when: app_update | bool
+  ansible.builtin.command:
+    cmd: "{{ pipx_executable }} upgrade --include-injected {{ item.item.name.split('[')[0] | trim }}"
+  environment:
+    PIPX_HOME: "{{ pipx_home }}"
+    PIPX_BIN_DIR: "{{ pipx_bin_dir }}"
+    PIPX_DEFAULT_PYTHON: "{{ pipx_python }}"
+  loop: "{{ pipx_apps_stat.results | selectattr('stat.exists') | list }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  register: pipx_apps_upgrade
+  changed_when: "'upgraded package' in (pipx_apps_upgrade.stdout | default(''))"

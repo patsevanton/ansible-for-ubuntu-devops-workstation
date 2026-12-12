@@ -61,7 +61,7 @@ source ~/.config/devops-shell.sh
 ansible-playbook --syntax-check playbook.yml   # проверка синтаксиса
 ansible-playbook -K playbook.yml --check       # dry-run (с оговорками, см. ниже)
 ansible-playbook -K playbook.yml --tags shell  # только роль shell (base — всегда)
-ansible-playbook -K playbook.yml -e app_update=true  # обновить бинарники
+ansible-playbook -K playbook.yml -e app_update=true  # обновить бинарники и пакеты
 ansible-lint                                   # проверка стиля (profile: production)
 pre-commit run --all-files                     # те же проверки перед коммитом
 ```
@@ -1049,16 +1049,24 @@ State лежит в `~/.local/state/devops-playbook/binaries.json` в виде
 
 ### Обновление pipx и npm
 
-Повторный прогон плейбука не обновляет приложения из pipx и `tldr` из npm:
-роль `pipx_apps` пропускает пакет, если шим уже есть, а `tldr` ставится через
-npm только при отсутствии бинарника. `app_update` их тоже не трогает: они
-ставятся не из GitHub-релизов. `opencode` качается из npm-реестра напрямую, не
-через npm CLI, но `app_update=true` его обновляет: роль сравнивает версию
-из реестра с выводом `opencode --version` и переустанавливает бинарник только
+Обычный прогон приложения из pipx не обновляет: роль `pipx_apps` пропускает
+пакет, если шим уже есть. `app_update=true` обновляет их через
+`pipx upgrade --include-injected`: так работают роль `pipx_apps` и все роли,
+которые её вызывают (включая `network`), плюс отдельная задача для
+`molecule`. Extras (`scrapling[all]`) сохраняются — pipx помнит их в
+метаданных venv. Пакеты, поставленные вами вручную вне плейбука, не
+затрагиваются.
+
+`tldr` из npm `app_update` не обновляет: он ставится через npm только при
+отсутствии бинарника. `opencode` качается из npm-реестра напрямую, не через
+npm CLI, но `app_update=true` его обновляет: роль сравнивает версию из
+реестра с выводом `opencode --version` и переустанавливает бинарник только
 при отличии (state-файл ей не нужен).
 
+Обновить всё, включая пакеты вне плейбука:
+
 ```bash
-pipx upgrade-all
+pipx upgrade-all --include-injected
 sudo npm update -g
 ```
 
@@ -1652,9 +1660,9 @@ NORA обновляется той же ролью `github_deb`, что и ос�
 GitHub-релизов: обычный прогон плейбука сравнивает версию из `releases/latest`
 с установленной в `dpkg` и ставит пакет только если релиз новее.
 `-e app_update=true` для NORA не нужен — этот флаг относится к бинарникам
-(роль `binaries`) и `opencode`. После смены версии роль перезапускает
-`nora.service`, потому что обновление файлов пакета не меняет уже запущенный
-процесс.
+(роль `binaries`), `opencode` и pipx-пакетам. После смены версии роль
+перезапускает `nora.service`, потому что обновление файлов пакета не меняет
+уже запущенный процесс.
 
 mkcert сам серты не продлевает. Серт выписывается ролью только при отсутствии
 `/etc/nora/tls/nora.crt`; чтобы перевыпустить — удалите его и запустите плейбук
@@ -2733,8 +2741,8 @@ cbh report finding.md --platform h1
   `roles/ai_tools/defaults/main.yml`; только навыки без CLI —
   `bughunter_cli_install: false`.
 - **Обновление:** навыки — удалить `~/.local/share/claude-bughunter` и
-  прогнать плейбук заново (копирование идемпотентно); CLI — `pipx upgrade
-  claude-bughunter`.
+  прогнать плейбук заново (копирование идемпотентно); CLI — `-e
+  app_update=true` или `pipx upgrade claude-bughunter`.
 
 ### stealth-browser-mcp — MCP-сервер браузера
 
@@ -2784,7 +2792,7 @@ stealth-browser-mcp --minimal   # 21 инструмент вместо 101
 
   Claude/Cursor (`mcpServers`): `{"command": "stealth-browser-mcp", "args": []}`.
 - **Идемпотентность:** есть шим — роль не трогает пакет. Обновление —
-  `pipx upgrade browserstealthmcp`.
+  `-e app_update=true` или `pipx upgrade browserstealthmcp`.
 - **Безопасность:** сервер даёт доступ к cookies, локальным файлам и CDP,
   поэтому запускать его только по stdio с доверенным клиентом. HTTP-транспорт
   (`--transport http`) без `STEALTH_BROWSER_MCP_AUTH_TOKEN` наружу не
@@ -2944,11 +2952,11 @@ cloakbrowser login          # привязать лицензионный клю
   нужен `--allow-private-network`. `obscura mcp` — MCP по stdio, в конфиг
   opencode прописывается вручную, как `stealth-browser-mcp`.
 
-- **Обновление:** бинарник obscura обновляется `app_update=true` (тег из
-  `releases/latest`), pipx-пакеты — `pipx upgrade playwright` и
-  `pipx upgrade scrapling`. Выключить: `playwright_install: false`,
-  `scrapling_install: false`; obscura — удалить запись из
-  `ai_tools_binaries`.
+- **Обновление:** `app_update=true` обновляет и бинарник obscura (тег из
+  `releases/latest`), и pipx-пакеты playwright со scrapling; вручную —
+  `pipx upgrade playwright` и `pipx upgrade scrapling`. Выключить:
+  `playwright_install: false`, `scrapling_install: false`; obscura —
+  удалить запись из `ai_tools_binaries`.
 
 ### Конфиги
 
@@ -3261,7 +3269,7 @@ textfold serve --port 3017   # если запускать вручную, бе�
 - **Данные** — `~/.local/share/textfold`: библиотека, настройки и `server.json`
   с адресом запущенного сервера.
 - **Выключить:** `textfold_install: false` в `roles/markdown/defaults/main.yml`;
-  обновление пакета — `pipx upgrade textfold`.
+  обновление — `-e app_update=true` или `pipx upgrade textfold`.
 
 Ещё роль ставит два CLI-конвертера PDF ↔ Markdown:
 
