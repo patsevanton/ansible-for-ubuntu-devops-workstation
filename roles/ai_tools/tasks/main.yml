@@ -1,7 +1,7 @@
 ---
 # ============================================================================
 # Роль ai_tools: rtk, ocr, sentry, mcpc, kaeru, opencode-mem,
-# stealth-browser-mcp, CloakBrowser, T3 Code, Caprock, pitwall, herdr-app,
+# stealth-browser-mcp, T3 Code, Caprock, pitwall, herdr-app,
 # ThinkRail, muxin, Maestro, Ouroboros, Orca и Claude-BugHunter (усиление
 # AI-агентов). Ставит бинарники, pipx-пакеты, конфиги, приложения, навыки и
 # CLI bug bounty, интеграции с opencode.
@@ -35,17 +35,6 @@
   ansible.builtin.include_tasks:
     file: kaeru.yml
   when: kaeru_install
-
-# CloakBrowser — Python-пакет с CLI cloakbrowser; Chromium (~200 МБ) он
-# докачивает при первом запуске, лицензионный ключ запрашивает там же.
-- name: Установить CloakBrowser (stealth-Chromium, pipx)
-  ansible.builtin.include_role:
-    name: pipx_apps
-  vars:
-    pipx_apps:
-      - name: "{{ cloakbrowser_package }}"
-        creates: cloakbrowser
-  when: cloakbrowser_install
 
 # Playwright ставится отдельным venv, без `playwright install`: браузер —
 # системный Chrome, который роль ставит ниже.

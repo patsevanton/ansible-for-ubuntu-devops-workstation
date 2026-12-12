@@ -597,6 +597,14 @@ bastion, без клиента на дальней стороне и без NetB
 чистит `~/.local/share/inshellisense`; причина отказа —
 в [`not-install.md`](not-install.md).
 
+Удалён 2026-12-12 по запросу: `CloakBrowser` (роль `ai_tools`, pipx) — требует
+лицензионный ключ на каждый запуск. Без ключа не скачивается даже его
+Chromium: `cloakbrowser install` печатает ссылку на claim и выходит. Бесплатный
+ключ привязан к email, выдаётся один раз и даёт одну одновременную сессию,
+поэтому на воспроизводимой машине инструмент не держим. Stealth-задачи
+закрывают `obscura --stealth` и `stealth-browser-mcp`; причина отказа —
+в [`not-install.md`](not-install.md).
+
 `dnscontrol` тоже не добавлен: DNS-зоны в Yandex Cloud ведутся в Terraform
 (`yandex_dns_recordset`), а провайдера Yandex Cloud у dnscontrol нет; второй
 писатель в ту же зону давал бы дрейф с terraform state — причина записана в
