@@ -55,12 +55,31 @@ guardrails_audit_store_original_texts: plain  # off | plain | encrypted
 # Хранилище guardrails (in_memory) не переживает рестарт контейнера, поэтому
 # политика держится здесь: скрипт guardrails-apply-policy применяет её при
 # каждом старте сервиса и при каждом прогоне плейбука.
-# По умолчанию выключена маскировка IPv4 (IPv6-правила остаются включёнными).
+# Правила, чей регексп описывает не секрет, а повседневный текст, выключены:
+#   ip-addrs.ipv6*            — группы нулевой длины, матчит разделитель `::`
+#                               (std::vector, TOML/PHP/Elixir). ipv6-cidr оставлен:
+#                               он требует суффикс /NN.
+#   twilio-auth-token         — \b[a-f0-9]{32}\b, то есть любой md5; энтропия
+#                               не отличает токен от хеша.
+#   sourcegraph-...-token.gl  — в альтернативе голый [a-f0-9]{40}, то есть любой
+#                               git SHA-1.
+#   generic-long-token        — любой CamelCase-идентификатор от 32 символов.
+#   nested_json_api_key       — любое "key": "<12+ символов>", включая имя модели
+#                               и alias провайдера.
+# Замер на реальном трафике: 1474 замены, 33 уникальных значения, настоящих
+# секретов нет. Разбор и предложения по регекспам — upstream issue #59.
 guardrails_disabled_rules:
   - ip-addrs.ipv4
   - ip-addrs.ipv4-cidr
   - ip-addrs.ipv4-public
   - ip-addrs.ipv4-private
+  - ip-addrs.ipv6
+  - ip-addrs.ipv6-public
+  - ip-addrs.ipv6-private
+  - access_tokens.twilio-auth-token
+  - access_tokens.sourcegraph-access-token.gl
+  - access_tokens.generic-long-token
+  - credentials.nested_json_api_key
 
 # --- Бинарники guardrails ---------------------------------------------------
 # dcg — Destructive Command Guard: блокирует `rm -rf`, `git reset --hard`,
