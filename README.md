@@ -817,7 +817,6 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [obscura](https://github.com/h4ckf0r0day/obscura) — headless-браузер на Rust с рендерингом, скриншотами, PDF, CDP, CLI и MCP.
 - [ocr](https://github.com/alibaba/open-code-review) — AI-ревью по git-диффу через настраиваемый LLM-эндпоинт.
 - [kaeru](https://github.com/LamantinAI/kaeru) — локальная память агентов на графе: два слоя, история утверждений и provenance, MCP по HTTP.
-- [CloakBrowser](https://github.com/CloakHQ/CloakBrowser) — stealth-Chromium как drop-in замена Playwright/Puppeteer: патчи fingerprint на уровне исходников (нужен лицензионный ключ).
 - [opencode-mem](https://github.com/tickernelz/opencode-mem) — локальная память для opencode: Turso/libSQL с векторным поиском, локальные эмбеддинги, авто-захват и web-UI.
 - [mcpc](https://github.com/apify/mcpc) — CLI-клиент MCP: подключение к серверу и вызов его tools/resources из терминала без агента.
 - [sentry](https://github.com/getsentry/toolkit) — Sentry CLI и stdio-MCP: разбор ошибок, события, трейсы и проекты Sentry, в том числе self-hosted.
@@ -2495,9 +2494,6 @@ npm-пакет качает сам opencode, роль регистрирует �
   Turso/libSQL с векторным поиском, локальные эмбеддинги, авто-захват после
   idle через провайдера opencode, инъекция похожих воспоминаний в контекст,
   web-UI на `127.0.0.1:4747` и «dreaming»-консолидация.
-- **CloakBrowser** (`CloakHQ/CloakBrowser`) — stealth-Chromium как drop-in
-  замена Playwright/Puppeteer: 50+ патчей fingerprint на уровне исходников
-  Chromium и `humanize=True`. Ставится pipx-пакетом `cloakbrowser`.
 
 ```bash
 herdr-app --version
@@ -2508,7 +2504,6 @@ ocr version
 sentry --version
 mcpc --version
 kaeru-mcp --version
-cloakbrowser --help
 opencode plugin list         # opencode-mem в списке плагинов opencode
 ```
 
@@ -2872,27 +2867,6 @@ kaeru-mcp --help
   `releases/latest`; `app_update=true` обновляет бинарник, юнит
   перезапускается только при изменении шаблона.
 
-### CloakBrowser — stealth-Chromium для Playwright/Puppeteer
-
-`CloakHQ/CloakBrowser` — отдельный Chromium с патчами fingerprint на уровне
-исходников C++ (canvas, WebGL, WebRTC, CDP-события) и флагом `humanize=True`,
-который подключается вместо `playwright.chromium.launch()`. Полезен, когда
-обычный Chrome палится антибот-защитой.
-
-Ставится pipx-пакетом `cloakbrowser` в `~/.local/bin`:
-
-```bash
-cloakbrowser --help
-cloakbrowser login          # привязать лицензионный ключ
-```
-
-- **Ключ:** каждый запуск требует лицензионный ключ (бесплатный по email).
-  Первый интерактивный запуск спрашивает его сам, в CI/без TTY — переменная
-  `CLOAKBROWSER_LICENSE_KEY`. Плейбук ставит только пакет.
-- **Chromium (~200 МБ)** докачивается при первом запуске в локальный кэш, а
-  не при установке пакета.
-- **Выключить:** `cloakbrowser_install: false`.
-
 ### Playwright, Scrapling и obscura — браузер и скрейпинг
 
 `playwright` и `scrapling` ставятся через pipx в отдельные venv, `obscura` —
@@ -2931,8 +2905,8 @@ cloakbrowser login          # привязать лицензионный клю
   (patchright + Chrome). Для MCP-клиента переменную нужно повторить в его
   `env`: клиент запускает `scrapling mcp` в своём окружении. Внутри venv
   Scrapling лежат свои копии playwright, patchright и curl_cffi — pipx
-  изолирует приложения, поэтому ~116 МБ из 144 — дубли с CloakBrowser и
-  ролью `network`.
+  изолирует приложения, поэтому ~116 МБ из 144 — дубли с venv Playwright
+  из этой же роли и с `curl_cffi` из роли `network`.
 
 - **obscura** (`h4ckf0r0day/obscura`) — headless-браузер на Rust: рендеринг
   без Chromium, скриншоты и PDF, CDP для Puppeteer/Playwright, CLI и MCP.
@@ -2957,6 +2931,11 @@ cloakbrowser login          # привязать лицензионный клю
   `pipx upgrade playwright` и `pipx upgrade scrapling`. Выключить:
   `playwright_install: false`, `scrapling_install: false`; obscura —
   удалить запись из `ai_tools_binaries`.
+- **CloakBrowser не ставится:** требует лицензионный ключ на каждый запуск
+  (бесплатный приходит на email и даёт одну одновременную сессию), без ключа
+  не скачивается даже его Chromium. Причина отказа — в
+  [`not-install.md`](not-install.md), stealth-задачи закрывают
+  `obscura --stealth` и `stealth-browser-mcp`.
 
 ### Конфиги
 
