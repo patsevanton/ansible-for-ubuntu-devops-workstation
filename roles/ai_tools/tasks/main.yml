@@ -2,9 +2,9 @@
 # ============================================================================
 # Роль ai_tools: rtk, ocr, sentry, mcpc, kaeru, opencode-mem,
 # stealth-browser-mcp, T3 Code, Caprock, pitwall, herdr-app,
-# ThinkRail, muxin, Maestro, Ouroboros, Orca и Claude-BugHunter (усиление
-# AI-агентов). Ставит бинарники, pipx-пакеты, конфиги, приложения, навыки и
-# CLI bug bounty, интеграции с opencode.
+# ThinkRail, muxin, Maestro, Ouroboros, Orca, OpenIDEA и Claude-BugHunter
+# (усиление AI-агентов). Ставит бинарники, pipx-пакеты, конфиги, приложения,
+# навыки и CLI bug bounty, интеграции с opencode.
 # ============================================================================
 
 - name: Установить бинарники ai_tools (rtk, ocr и kaeru-mcp)
@@ -116,10 +116,10 @@
     file: ouroboros.yml
   when: ouroboros_install
 
-# Orca, muxin и Maestro — десктопные приложения из GitHub-релизов. Ставятся и
-# обновляются ролью github_deb: версия из releases/latest сравнивается с
-# установленной в dpkg.
-- name: Установить Orca, muxin и Maestro (GUI-приложения, .deb)
+# Orca, OpenIDEA, muxin и Maestro — десктопные приложения из GitHub-релизов.
+# Ставятся и обновляются ролью github_deb: версия из releases/latest
+# сравнивается с установленной в dpkg.
+- name: Установить Orca, OpenIDEA, muxin и Maestro (GUI-приложения, .deb)
   ansible.builtin.include_role:
     name: github_deb
   vars:

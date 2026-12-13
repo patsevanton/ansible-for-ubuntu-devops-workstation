@@ -827,6 +827,7 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [Caprock](https://github.com/dspv/caprock) — наблюдение за сессиями coding-агентов: стоимость PR и сессий, лимиты плана, история и MCP для агентов.
 - [Ouroboros](https://github.com/razzant/ouroboros) — AI-агент с десктопным приложением, CLI и web-интерфейсом.
 - [Orca](https://github.com/stablyai/orca) — IDE для параллельной работы агентов: рабочие пространства воркеров, координатор, чат и терминал, удалённые машины и мобильный клиент.
+- [OpenIDEA](https://github.com/l0ng-ai/openidea) — IDE в стиле IntelliJ IDEA на Rust: раскладка клавиш и tool windows, поиск по всему проекту, отладчик, Git, терминал, клиенты БД и HTTP для 60+ языков.
 - [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) — 85 навыков для bug bounty и red team: recon, классификация, триаж, отчёты, плюс CLI `cbh`.
 
 ### skills
@@ -2379,13 +2380,13 @@ playbook'ов (почему и как поставить в конкретном
 
 ---
 
-## herdr-app, pitwall, muxin, Maestro, ThinkRail, rtk, ocr, sentry, Bifrost, mcpc, opencode-mem, stealth-browser-mcp, Playwright, Scrapling, obscura, T3 Code, Caprock, Ouroboros, Orca и Claude-BugHunter — инструменты для AI-агентов
+## herdr-app, pitwall, muxin, Maestro, ThinkRail, rtk, ocr, sentry, Bifrost, mcpc, opencode-mem, stealth-browser-mcp, Playwright, Scrapling, obscura, T3 Code, Caprock, Ouroboros, Orca, OpenIDEA и Claude-BugHunter — инструменты для AI-агентов
 
 Роль `ai_tools` ставит CLI, усиливающие coding-агентов (opencode и др.),
 локальную память, MCP-сервер браузера, Playwright, Scrapling, headless-браузер
 obscura и Google Chrome, stealth-браузер,
 GUI-приложения herdr-app, pitwall, muxin, Maestro, ThinkRail, T3 Code,
-Caprock, Ouroboros и Orca, а также навыки bug bounty и CLI `cbh`. Бинарники
+Caprock, Ouroboros, Orca и OpenIDEA, а также навыки bug bounty и CLI `cbh`. Бинарники
 кладутся в `/usr/local/bin/` через роль `binaries` (версия — актуальная на
 момент запуска), `mcpc` — npm-пакетом в тот же каталог, pipx-пакеты — в
 изолированное окружение, herdr-app — в `~/.local/share/herdr-app`
@@ -2691,6 +2692,35 @@ dpkg-query -W -f='${Version}\n' orca-ide
   `/usr/local/bin` пакет не создаёт — запуск из терминала это
   `/opt/Orca/orca-ide`.
 - **Выключить установку:** `orca_install: false` в
+  `roles/ai_tools/defaults/main.yml`.
+
+### OpenIDEA — IDE в стиле IntelliJ IDEA на Rust
+
+`l0ng-ai/openidea` — нативная IDE на Rust/Tauri, которая переносит привычный
+по IntelliJ IDEA рабочий процесс в приложение без JVM: раскладка клавиш, tool
+windows, поиск по всему проекту, редактор с code insight, отладчик по DAP,
+Git, терминал, клиенты баз данных и HTTP. Языки подключаются через LSP — в
+описании проекта их больше 60. Плагины — WebAssembly-компоненты, ставятся из
+Settings › Plugins.
+
+Ставится официальным `.deb` из GitHub-релиза
+(`OpenIDEA_{version}_amd64.deb`) ролью `github_deb`. Имя пакета в dpkg —
+`open-idea`, оно не совпадает с именем приложения, поэтому версия для
+сравнения берётся по нему. Пакет кладёт `/usr/bin/openidea`, приложение — в
+`/usr/lib/OpenIDEA`, ярлык — `/usr/share/applications/OpenIDEA.desktop`,
+иконки — в `hicolor`.
+
+```bash
+openidea --version
+dpkg-query -W -f='${Version}\n' open-idea
+```
+
+- **Размер:** `.deb` ~90 МБ, бинарник после установки ~300 МБ. Зависимости
+  (libwebkit2gtk-4.1-0, libgtk-3-0) подтягивает apt.
+- **Обновление:** версия из `releases/latest` сравнивается с установленной в
+  `dpkg`, поэтому повторный прогон плейбука подтягивает новый релиз (как у
+  остальных `.deb` из GitHub-релизов).
+- **Выключить установку:** `openidea_install: false` в
   `roles/ai_tools/defaults/main.yml`.
 
 ### Claude-BugHunter — навыки bug bounty и red team

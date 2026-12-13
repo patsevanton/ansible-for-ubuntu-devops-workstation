@@ -6,6 +6,8 @@
 #             в отдельном окне, состояние агентов, удалённые машины по SSH.
 # ThinkRail — GUI-IDE от JetBrains на движке pi: агентские сессии, диффы,
 #             терминал, MCP и skills в одном окне (телеметрия выключена).
+# OpenIDEA  — IDE в стиле IntelliJ IDEA на Rust: раскладка клавиш, tool
+#             windows, поиск по проекту, отладчик, Git, терминал, БД и HTTP.
 # pitwall   — терминал для coding-агентов: worktree на задачу, PR/CI в строке
 #             вкладки, кросс-агентная оркестрация.
 # muxin     — GUI-хаб над машинами: агентские сессии, box-контейнеры, файлы,
@@ -498,13 +500,33 @@ ouroboros_deb_dir: "{{ tmp_dir }}/ouroboros"
 orca_install: true
 orca_bin: /opt/Orca/orca-ide
 
-# Одиночные .deb из GitHub-релизов в этой роли: Orca, muxin и Maestro.
-# Поля элемента — как у роли github_deb (pkg, repo, asset, install).
+# --- OpenIDEA: IDE в стиле IntelliJ на Rust (.deb из GitHub-релиза) ---------
+# Нативная IDE на Rust/Tauri с привычным по IntelliJ IDEA рабочим процессом:
+# раскладка клавиш и tool windows, поиск по всему проекту, редактор, code
+# insight, отладчик, Git, терминал, клиенты баз данных и HTTP для 60+ языков.
+# Плагины — WebAssembly-компоненты, ставятся из Settings › Plugins.
+#
+# Ставится официальным .deb (OpenIDEA_{version}_amd64.deb). Имя пакета в dpkg
+# — `open-idea`, а не `openidea`, поэтому проверка установленной версии идёт
+# по нему. Пакет кладёт /usr/bin/openidea, приложение — в /usr/lib/OpenIDEA,
+# ярлык — /usr/share/applications/OpenIDEA.desktop; зависимости
+# (libwebkit2gtk-4.1-0, libgtk-3-0) подтягивает apt. Обновление — как у
+# остальных .deb из GitHub-релизов: роль github_deb сравнивает версию с
+# установленной в dpkg. Не нужно — openidea_install: false.
+openidea_install: true
+openidea_bin: /usr/bin/openidea
+
+# Одиночные .deb из GitHub-релизов в этой роли: Orca, OpenIDEA, muxin
+# и Maestro. Поля элемента — как у роли github_deb (pkg, repo, asset, install).
 ai_tools_github_debs:
   - pkg: orca-ide
     repo: stablyai/orca
     asset: "orca-ide_{version}_amd64.deb"
     install: "{{ orca_install }}"
+  - pkg: open-idea
+    repo: l0ng-ai/openidea
+    asset: "OpenIDEA_{version}_amd64.deb"
+    install: "{{ openidea_install }}"
   - pkg: muxin
     repo: LumaryLabsLLC/muxin
     asset: "Muxin-{version}-linux-x86_64.deb"
