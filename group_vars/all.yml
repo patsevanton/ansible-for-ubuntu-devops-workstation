@@ -43,10 +43,11 @@ binaries_state_file: "{{ devops_state_dir }}/binaries.json"
 # User-Agent для запросов к GitHub / npm / HashiCorp.
 http_user_agent: "ansible-devops-playbook"
 
-# Режим обновления бинарников: false — ставить только отсутствующие (обычный
-# прогон), true — проверять все и переустанавливать отличающиеся по версии.
-# Включается через `-e app_update=true`. Объявлена здесь, а не в defaults
-# роли binaries, потому что флаг читают и роли, которые binaries не вызывают
-# (opencode): defaults роли, подключённой через include_role, видны только её
-# собственным задачам.
+# Режим обновления: false — ставить только отсутствующее (обычный прогон),
+# true — проверять версии и обновлять отличающееся. Касается бинарников из
+# GitHub-релизов, .deb, opencode из npm и pipx-приложений (роль pipx_apps и
+# molecule). Включается через `-e app_update=true`. Объявлена здесь, а не в
+# defaults роли binaries, потому что флаг читают и роли, которые binaries не
+# вызывают (opencode, pipx_apps): defaults роли, подключённой через
+# include_role, видны только её собственным задачам.
 app_update: false

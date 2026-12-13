@@ -597,6 +597,14 @@ bastion, без клиента на дальней стороне и без NetB
 чистит `~/.local/share/inshellisense`; причина отказа —
 в [`not-install.md`](not-install.md).
 
+Удалён 2026-12-12 по запросу: `CloakBrowser` (роль `ai_tools`, pipx) — требует
+лицензионный ключ на каждый запуск. Без ключа не скачивается даже его
+Chromium: `cloakbrowser install` печатает ссылку на claim и выходит. Бесплатный
+ключ привязан к email, выдаётся один раз и даёт одну одновременную сессию,
+поэтому на воспроизводимой машине инструмент не держим. Stealth-задачи
+закрывают `obscura --stealth` и `stealth-browser-mcp`; причина отказа —
+в [`not-install.md`](not-install.md).
+
 `dnscontrol` тоже не добавлен: DNS-зоны в Yandex Cloud ведутся в Terraform
 (`yandex_dns_recordset`), а провайдера Yandex Cloud у dnscontrol нет; второй
 писатель в ту же зону давал бы дрейф с terraform state — причина записана в
@@ -777,12 +785,11 @@ Chaos-инструменты (`pumba`, `chaosblade`, Chaos Toolkit, `chaosd`,
 плейбука, вырастет.
 
 Решение по topgrade на 2026-10-25: в плейбук не добавляем. Повторный прогон
-действительно не обновляет pipx-приложения и `tldr` из npm — роль `pipx_apps`
-пропускает пакет, если шим уже есть, а `tldr` ставится только при отсутствии
-бинарника. Но это закрывают две команды: `pipx upgrade-all` и
-`sudo npm update -g` (см. README, «Обновление pipx и npm»). `opencode`
-качается из npm-реестра напрямую, но обновляется тем же
-`-e app_update=true`, что и бинарники из GitHub-релизов. Остальное у
+не обновляет `tldr` из npm — он ставится только при отсутствии бинарника, это
+закрывает `sudo npm update -g` (см. README, «Обновление pipx и npm»).
+pipx-приложения с 2026-12-12 обновляет `-e app_update=true`; `opencode`
+качается из npm-реестра напрямую, но обновляется тем же флагом, что и
+бинарники из GitHub-релизов. Остальное у
 topgrade — apt, snap, flatpak и mise: apt обновляется штатно, snap и flatpak
 плейбук не использует, `mise upgrade` — одна команда. Отдельный updater
 дублировал бы `app_update` и роль `github_deb` и ломал единый механизм

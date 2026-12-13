@@ -50,6 +50,7 @@
 | Lens IDE | desktop-клиент для нескольких кластеров Kubernetes | платный продукт | — |
 | K8Studio | IDE-клиент для кластеров Kubernetes | платный продукт | — |
 | Aptakube | desktop-клиент Kubernetes: несколько кластеров одновременно, агрегированные логи, метрики pod/node, diff ресурсов (Tauri, .deb 12.7 МБ) | платный продукт: лицензия привязана к аккаунту | — |
+| CloakBrowser | stealth-Chromium как drop-in замена Playwright/Puppeteer: патчи fingerprint на уровне исходников Chromium, `humanize=True` (pipx-пакет, ~200 МБ своего Chromium в кэш) | требует лицензионный ключ: без него не работает даже скачивание браузера, а бесплатный ключ привязан к email и даёт одну одновременную сессию; вместо него стоят `obscura`, `stealth-browser-mcp`, Playwright и Scrapling | — |
 | atuin | синхронизируемая история команд (SQLite, fuzzy-поиск, статистика) | баг VTE: preexec-хук печатается буквально перед каждой командой в gnome-terminal | [GNOME/vte#2951](https://gitlab.gnome.org/GNOME/vte/-/work_items/2951), [rcaloras/bash-preexec#186](https://github.com/rcaloras/bash-preexec/issues/186) |
 | victoria-metrics | single-node TSDB (локальный скрейп метрик + Web UI) | не нужна без приёмки/скрейпа метрик в локальную VM; от релизов VM оставлен только `vmalert-tool` | — |
 | auto-cpufreq | авто-оптимизация частоты CPU и энергопотребления | не нужен: хватает того, что в Ubuntu есть из коробки (`power-profiles-daemon` + `amd-pstate`/`intel_pstate`) | — |

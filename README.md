@@ -61,7 +61,7 @@ source ~/.config/devops-shell.sh
 ansible-playbook --syntax-check playbook.yml   # проверка синтаксиса
 ansible-playbook -K playbook.yml --check       # dry-run (с оговорками, см. ниже)
 ansible-playbook -K playbook.yml --tags shell  # только роль shell (base — всегда)
-ansible-playbook -K playbook.yml -e app_update=true  # обновить бинарники
+ansible-playbook -K playbook.yml -e app_update=true  # обновить бинарники и пакеты
 ansible-lint                                   # проверка стиля (profile: production)
 pre-commit run --all-files                     # те же проверки перед коммитом
 ```
@@ -817,7 +817,6 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [obscura](https://github.com/h4ckf0r0day/obscura) — headless-браузер на Rust с рендерингом, скриншотами, PDF, CDP, CLI и MCP.
 - [ocr](https://github.com/alibaba/open-code-review) — AI-ревью по git-диффу через настраиваемый LLM-эндпоинт.
 - [kaeru](https://github.com/LamantinAI/kaeru) — локальная память агентов на графе: два слоя, история утверждений и provenance, MCP по HTTP.
-- [CloakBrowser](https://github.com/CloakHQ/CloakBrowser) — stealth-Chromium как drop-in замена Playwright/Puppeteer: патчи fingerprint на уровне исходников (нужен лицензионный ключ).
 - [opencode-mem](https://github.com/tickernelz/opencode-mem) — локальная память для opencode: Turso/libSQL с векторным поиском, локальные эмбеддинги, авто-захват и web-UI.
 - [mcpc](https://github.com/apify/mcpc) — CLI-клиент MCP: подключение к серверу и вызов его tools/resources из терминала без агента.
 - [sentry](https://github.com/getsentry/toolkit) — Sentry CLI и stdio-MCP: разбор ошибок, события, трейсы и проекты Sentry, в том числе self-hosted.
@@ -1050,16 +1049,24 @@ State лежит в `~/.local/state/devops-playbook/binaries.json` в виде
 
 ### Обновление pipx и npm
 
-Повторный прогон плейбука не обновляет приложения из pipx и `tldr` из npm:
-роль `pipx_apps` пропускает пакет, если шим уже есть, а `tldr` ставится через
-npm только при отсутствии бинарника. `app_update` их тоже не трогает: они
-ставятся не из GitHub-релизов. `opencode` качается из npm-реестра напрямую, не
-через npm CLI, но `app_update=true` его обновляет: роль сравнивает версию
-из реестра с выводом `opencode --version` и переустанавливает бинарник только
+Обычный прогон приложения из pipx не обновляет: роль `pipx_apps` пропускает
+пакет, если шим уже есть. `app_update=true` обновляет их через
+`pipx upgrade --include-injected`: так работают роль `pipx_apps` и все роли,
+которые её вызывают (включая `network`), плюс отдельная задача для
+`molecule`. Extras (`scrapling[all]`) сохраняются — pipx помнит их в
+метаданных venv. Пакеты, поставленные вами вручную вне плейбука, не
+затрагиваются.
+
+`tldr` из npm `app_update` не обновляет: он ставится через npm только при
+отсутствии бинарника. `opencode` качается из npm-реестра напрямую, не через
+npm CLI, но `app_update=true` его обновляет: роль сравнивает версию из
+реестра с выводом `opencode --version` и переустанавливает бинарник только
 при отличии (state-файл ей не нужен).
 
+Обновить всё, включая пакеты вне плейбука:
+
 ```bash
-pipx upgrade-all
+pipx upgrade-all --include-injected
 sudo npm update -g
 ```
 
@@ -1258,14 +1265,19 @@ PII и секретов происходит до шлюза, поэтому п�
 описание шлюза в разделе «Bifrost».
 
 Политика правил тоже живёт в `roles/guardrails/defaults/main.yml`
-(`guardrails_disabled_rules`): по умолчанию выключена маскировка IPv4
-(правила `ip-addrs.ipv4*`, IPv6-правила остаются включёнными). Хранилище
+(`guardrails_disabled_rules`). Выключены правила, чей регексп описывает не
+секрет, а повседневный текст: семейство `ip-addrs.ipv4*` и `ip-addrs.ipv6*`
+(`ipv6-cidr` оставлен — он требует суффикс `/NN`), `access_tokens.twilio-auth-token`
+(любой md5), `access_tokens.sourcegraph-access-token.gl` (любой git SHA-1),
+`access_tokens.generic-long-token` (CamelCase-идентификаторы от 32 символов) и
+`credentials.nested_json_api_key` (любое `"key": "…"`, включая имя модели).
+Причины и предложения по регекспам — upstream issue #59. Хранилище
 guardrails — `in_memory`, поэтому правки через веб-консоль не переживают
 рестарт контейнера: политика применяется скриптом при каждом старте сервиса и
 синхронизируется при каждом прогоне плейбука. Правила вне списка плейбук не
 трогает — их по-прежнему можно выключать в веб-консоли, но они вернутся к
-дефолту после рестарта. Чтобы вернуть маскировку IPv4 — убрать правила из
-`guardrails_disabled_rules` и перезапустить сервис.
+дефолту после рестарта. Чтобы вернуть маскировку любого правила — убрать его
+из `guardrails_disabled_rules` и перезапустить сервис.
 
 Чтобы видеть **настоящие** креды рядом с **фейковыми** (плейсхолдерами),
 включено хранение текстов в аудите (страница «Журнал аудита» в консоли на
@@ -1648,9 +1660,9 @@ NORA обновляется той же ролью `github_deb`, что и ос�
 GitHub-релизов: обычный прогон плейбука сравнивает версию из `releases/latest`
 с установленной в `dpkg` и ставит пакет только если релиз новее.
 `-e app_update=true` для NORA не нужен — этот флаг относится к бинарникам
-(роль `binaries`) и `opencode`. После смены версии роль перезапускает
-`nora.service`, потому что обновление файлов пакета не меняет уже запущенный
-процесс.
+(роль `binaries`), `opencode` и pipx-пакетам. После смены версии роль
+перезапускает `nora.service`, потому что обновление файлов пакета не меняет
+уже запущенный процесс.
 
 mkcert сам серты не продлевает. Серт выписывается ролью только при отсутствии
 `/etc/nora/tls/nora.crt`; чтобы перевыпустить — удалите его и запустите плейбук
@@ -2483,9 +2495,6 @@ npm-пакет качает сам opencode, роль регистрирует �
   Turso/libSQL с векторным поиском, локальные эмбеддинги, авто-захват после
   idle через провайдера opencode, инъекция похожих воспоминаний в контекст,
   web-UI на `127.0.0.1:4747` и «dreaming»-консолидация.
-- **CloakBrowser** (`CloakHQ/CloakBrowser`) — stealth-Chromium как drop-in
-  замена Playwright/Puppeteer: 50+ патчей fingerprint на уровне исходников
-  Chromium и `humanize=True`. Ставится pipx-пакетом `cloakbrowser`.
 
 ```bash
 herdr-app --version
@@ -2496,7 +2505,6 @@ ocr version
 sentry --version
 mcpc --version
 kaeru-mcp --version
-cloakbrowser --help
 opencode plugin list         # opencode-mem в списке плагинов opencode
 ```
 
@@ -2758,8 +2766,8 @@ cbh report finding.md --platform h1
   `roles/ai_tools/defaults/main.yml`; только навыки без CLI —
   `bughunter_cli_install: false`.
 - **Обновление:** навыки — удалить `~/.local/share/claude-bughunter` и
-  прогнать плейбук заново (копирование идемпотентно); CLI — `pipx upgrade
-  claude-bughunter`.
+  прогнать плейбук заново (копирование идемпотентно); CLI — `-e
+  app_update=true` или `pipx upgrade claude-bughunter`.
 
 ### stealth-browser-mcp — MCP-сервер браузера
 
@@ -2809,7 +2817,7 @@ stealth-browser-mcp --minimal   # 21 инструмент вместо 101
 
   Claude/Cursor (`mcpServers`): `{"command": "stealth-browser-mcp", "args": []}`.
 - **Идемпотентность:** есть шим — роль не трогает пакет. Обновление —
-  `pipx upgrade browserstealthmcp`.
+  `-e app_update=true` или `pipx upgrade browserstealthmcp`.
 - **Безопасность:** сервер даёт доступ к cookies, локальным файлам и CDP,
   поэтому запускать его только по stdio с доверенным клиентом. HTTP-транспорт
   (`--transport http`) без `STEALTH_BROWSER_MCP_AUTH_TOKEN` наружу не
@@ -2889,27 +2897,6 @@ kaeru-mcp --help
   `releases/latest`; `app_update=true` обновляет бинарник, юнит
   перезапускается только при изменении шаблона.
 
-### CloakBrowser — stealth-Chromium для Playwright/Puppeteer
-
-`CloakHQ/CloakBrowser` — отдельный Chromium с патчами fingerprint на уровне
-исходников C++ (canvas, WebGL, WebRTC, CDP-события) и флагом `humanize=True`,
-который подключается вместо `playwright.chromium.launch()`. Полезен, когда
-обычный Chrome палится антибот-защитой.
-
-Ставится pipx-пакетом `cloakbrowser` в `~/.local/bin`:
-
-```bash
-cloakbrowser --help
-cloakbrowser login          # привязать лицензионный ключ
-```
-
-- **Ключ:** каждый запуск требует лицензионный ключ (бесплатный по email).
-  Первый интерактивный запуск спрашивает его сам, в CI/без TTY — переменная
-  `CLOAKBROWSER_LICENSE_KEY`. Плейбук ставит только пакет.
-- **Chromium (~200 МБ)** докачивается при первом запуске в локальный кэш, а
-  не при установке пакета.
-- **Выключить:** `cloakbrowser_install: false`.
-
 ### Playwright, Scrapling и obscura — браузер и скрейпинг
 
 `playwright` и `scrapling` ставятся через pipx в отдельные venv, `obscura` —
@@ -2948,8 +2935,8 @@ cloakbrowser login          # привязать лицензионный клю
   (patchright + Chrome). Для MCP-клиента переменную нужно повторить в его
   `env`: клиент запускает `scrapling mcp` в своём окружении. Внутри venv
   Scrapling лежат свои копии playwright, patchright и curl_cffi — pipx
-  изолирует приложения, поэтому ~116 МБ из 144 — дубли с CloakBrowser и
-  ролью `network`.
+  изолирует приложения, поэтому ~116 МБ из 144 — дубли с venv Playwright
+  из этой же роли и с `curl_cffi` из роли `network`.
 
 - **obscura** (`h4ckf0r0day/obscura`) — headless-браузер на Rust: рендеринг
   без Chromium, скриншоты и PDF, CDP для Puppeteer/Playwright, CLI и MCP.
@@ -2969,11 +2956,16 @@ cloakbrowser login          # привязать лицензионный клю
   нужен `--allow-private-network`. `obscura mcp` — MCP по stdio, в конфиг
   opencode прописывается вручную, как `stealth-browser-mcp`.
 
-- **Обновление:** бинарник obscura обновляется `app_update=true` (тег из
-  `releases/latest`), pipx-пакеты — `pipx upgrade playwright` и
-  `pipx upgrade scrapling`. Выключить: `playwright_install: false`,
-  `scrapling_install: false`; obscura — удалить запись из
-  `ai_tools_binaries`.
+- **Обновление:** `app_update=true` обновляет и бинарник obscura (тег из
+  `releases/latest`), и pipx-пакеты playwright со scrapling; вручную —
+  `pipx upgrade playwright` и `pipx upgrade scrapling`. Выключить:
+  `playwright_install: false`, `scrapling_install: false`; obscura —
+  удалить запись из `ai_tools_binaries`.
+- **CloakBrowser не ставится:** требует лицензионный ключ на каждый запуск
+  (бесплатный приходит на email и даёт одну одновременную сессию), без ключа
+  не скачивается даже его Chromium. Причина отказа — в
+  [`not-install.md`](not-install.md), stealth-задачи закрывают
+  `obscura --stealth` и `stealth-browser-mcp`.
 
 ### Конфиги
 
@@ -3286,7 +3278,7 @@ textfold serve --port 3017   # если запускать вручную, бе�
 - **Данные** — `~/.local/share/textfold`: библиотека, настройки и `server.json`
   с адресом запущенного сервера.
 - **Выключить:** `textfold_install: false` в `roles/markdown/defaults/main.yml`;
-  обновление пакета — `pipx upgrade textfold`.
+  обновление — `-e app_update=true` или `pipx upgrade textfold`.
 
 Ещё роль ставит два CLI-конвертера PDF ↔ Markdown:
 

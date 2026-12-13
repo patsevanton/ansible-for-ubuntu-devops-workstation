@@ -85,8 +85,9 @@
     binaries_to_install: "{{ base_binaries }}"
 
 # molecule ставится из PyPI через pipx (пакета в apt нет): см. переменные
-# molecule_* в defaults. Идемпотентность простая: есть шим — не трогаем
-# (обновление = pipx upgrade molecule && pipx inject ... повторно).
+# molecule_* в defaults. Идемпотентность простая: есть шим — не трогаем.
+# Обновление — -e app_update=true; molecule стоит отдельно от роли pipx_apps
+# из-за pipx inject, поэтому upgrade тоже отдельный.
 - name: Проверить, установлен ли molecule
   ansible.builtin.stat:
     path: "{{ pipx_bin_dir }}/{{ molecule_pipx_name }}"
@@ -111,6 +112,20 @@
     PIPX_DEFAULT_PYTHON: "{{ pipx_python }}"
   when: not molecule_stat.stat.exists
   changed_when: true
+
+# --include-injected обновляет и molecule-plugins, не удаляя их.
+- name: Обновить molecule (pipx)
+  when:
+    - app_update | bool
+    - molecule_stat.stat.exists
+  ansible.builtin.command:
+    cmd: "{{ pipx_executable }} upgrade --include-injected {{ molecule_pipx_name }}"
+  environment:
+    PIPX_HOME: "{{ pipx_home }}"
+    PIPX_BIN_DIR: "{{ pipx_bin_dir }}"
+    PIPX_DEFAULT_PYTHON: "{{ pipx_python }}"
+  register: molecule_upgrade
+  changed_when: "'upgraded package' in (molecule_upgrade.stdout | default(''))"
 
 # Инструменты разработки Ansible (navigator, builder, creator, doctor, ara) —
 # из PyPI в изолированные venv через общий движок pipx_apps.
