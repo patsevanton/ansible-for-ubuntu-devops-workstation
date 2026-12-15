@@ -1399,7 +1399,8 @@ $EDITOR vars/secrets.yml   # polza_api_key, aitunnel_api_key
       "apiKey": "unused"
     },
     "models": {
-      "deepseek-v4.1-flash-1017": { "name": "deepseek-v4.1-flash-1017" }
+      "deepseek-v4.1-flash-1017": { "name": "deepseek-v4.1-flash-1017" },
+      "deepseek-v4.1-flash-1214": { "name": "deepseek-v4.1-flash-1214" }
     }
   }
 }
