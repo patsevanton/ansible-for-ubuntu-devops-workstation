@@ -219,6 +219,9 @@ bifrost_models:
   deepseek-v4.1-flash-1017:
     polza: deepseek/deepseek-v4.1-flash-1017
     aitunnel: deepseek-v4.1-flash-1017
+  deepseek-v4.1-flash-1214:
+    polza: deepseek/deepseek-v4.1-flash-1214
+    aitunnel: deepseek-v4.1-flash-1214
 
 bifrost_polza_aliases: >-
   {{ dict(bifrost_models.keys() | list
