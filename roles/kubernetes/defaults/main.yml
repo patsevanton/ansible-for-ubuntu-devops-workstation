@@ -675,11 +675,13 @@ kubernetes_binaries:
     archive: tar
     member: kubesec
   # kpt — управление пакетами Kubernetes-конфигов: fetch/update пакетов,
-  # функции KRM, рендер и live-apply через kubeconfig. Релиз —
-  # kpt_linux_amd64-{version}.tar.gz, бинарник kpt.
+  # функции KRM, рендер и live-apply через kubeconfig. Релиз лежит под тегом
+  # cli/v{version}, имя файла — kpt_linux_amd64-{version}.tar.gz, поэтому
+  # version_strip срезает префикс cli/v.
   - name: kpt
     source: github
     repo: kptdev/kpt
+    version_strip: "^cli/v"
     url: "https://github.com/kptdev/kpt/releases/download/{tag}/kpt_linux_amd64-{version}.tar.gz"
     archive: tar
     member: kpt
