@@ -657,11 +657,12 @@ shell_binaries:
   # Дополняет kcat (простой produce/consume без конфигов) и kafkactl
   # (админские команды и declarative-конфиг): kaf ближе к kubectl-подобному
   # переключению контекстов и живому чтению потока.
-  # Релиз — kaf_{version}_Linux_x86_64.tar.gz, бинарник kaf в корне.
+  # С версии 1.0.0 релиз — kaf_{tag}_linux_amd64.tar.gz (в имени файла
+  # остаётся префикс v, регистр и архитектура сменились), бинарник kaf в корне.
   - name: kaf
     source: github
     repo: birdayz/kaf
-    url: "https://github.com/birdayz/kaf/releases/download/{tag}/kaf_{version}_Linux_x86_64.tar.gz"
+    url: "https://github.com/birdayz/kaf/releases/download/{tag}/kaf_{tag}_linux_amd64.tar.gz"
     archive: tar
     member: kaf
   # gron — разворачивает JSON в строки вида `json[3].spec.replicas = 3;`,
