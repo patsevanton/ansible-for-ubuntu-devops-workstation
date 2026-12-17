@@ -1298,9 +1298,12 @@ kubernetes_binaries:
   # nova (FairwindsOps) — ищет Helm-релизы с устаревшими версиями чартов:
   # сравнивает установленное в кластере с последними версиями в репозиториях.
   # Релиз — nova_{version}_linux_amd64.tar.gz, бинарник nova в корне.
+  # Последний релиз v3.13.0 опубликован без ассетов (404 на архиве),
+  # бинарники есть в v3.12.5, поэтому версия зафиксирована (как у inframap).
   - name: nova
     source: github
     repo: FairwindsOps/nova
+    version: v3.12.5
     url: "https://github.com/FairwindsOps/nova/releases/download/{tag}/nova_{version}_linux_amd64.tar.gz"
     archive: tar
     member: nova
