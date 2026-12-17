@@ -1350,12 +1350,21 @@ sudo systemctl restart guardrails-llm-filter
   (`base_provider_type: openai`) с base URL `https://polza.ai/api` и
   `https://api.aitunnel.ru`. Путь `/v1/chat/completions` Bifrost дописывает
   сам, поэтому `/v1` в base URL не входит.
-- **Маршрутизация**: правило `polza-with-aitunnel-fallback` с
-  `cel_expression: "true"`, target `polza` (вес 1.0) и
-  `fallbacks: ["aitunnel/"]`. Запись `aitunnel/` сохраняет входящее имя
-  модели; fallback срабатывает на ошибку провайдера — 5xx, 429, таймаут,
-  сеть, неверный ключ. Ошибку самого запроса (400) он не перекрывает:
-  другой провайдер её не исправит.
+- **Маршрутизация**: два правила, приоритет задаёт порядок (в одном scope
+  priority уникален, иначе Bifrost пропускает второе правило):
+  - `deepseek-1214-with-1017-fallback` (priority 0) — для
+    `cel_expression: 'model == "deepseek-v4.1-flash-1214" ||
+    model == "deepseek/deepseek-v4.1-flash-1214"'` (логическое имя клиента
+    и реальный id polza): target `polza`, fallback-цепочка `polza` с моделью
+    `deepseek/deepseek-v4.1-flash-1017`, затем `aitunnel` с
+    `deepseek-v4.1-flash-1017`. Так дефолтная модель клиента при
+    503/model_access/retired model у провайдера уходит в 1017.
+  - `polza-with-aitunnel-fallback` (priority 10) — общее правило
+    `cel_expression: "true"`, target `polza` (вес 1.0) и
+    `fallbacks: ["aitunnel/"]`. Запись `aitunnel/` сохраняет входящее имя
+    модели; fallback срабатывает на ошибку провайдера — 5xx, 429, таймаут,
+    сеть, неверный ключ. Ошибку самого запроса (400) он не перекрывает:
+    другой провайдер её не исправит.
 - **Aliases моделей**: у провайдеров разные id, поэтому на ключе каждого
   задан словарь `aliases` (логическое имя → реальный id). Словарь —
   `bifrost_models` в `roles/ai_tools/defaults/main.yml`; новая модель
@@ -1408,6 +1417,17 @@ $EDITOR vars/secrets.yml   # polza_api_key, aitunnel_api_key
 
 `apiKey` может быть любым: проверка ключей на `/v1/*` у Bifrost отключена
 (`client.enforce_auth_on_inference: false`), доступ ограничен loopback.
+Модель по умолчанию задаётся в корне файла и должна совпадать с ключом
+в `models`:
+
+```jsonc
+{
+  "model": "bifrost/deepseek-v4.1-flash-1214"
+}
+```
+
+Тогда клиент просит 1214, а Bifrost при её недоступности сам отвечает
+с 1017 (ответ помечен `extra_fields.routing_info.is_fallback: true`).
 Старый ключ `governance.auth_config.disable_auth_on_inference` из прежних
 версий Bifrost игнорируется — с ним запросы получают
 `virtual key is required`.
@@ -1431,6 +1451,11 @@ Fallback проверяется так: временно
 испортить `polza_api_key` в `vars/secrets.yml`, прогнать
 `ansible-playbook -K playbook.yml --tags ai-tools`, повторить запрос —
 ответ должен прийти, а в логах быть `aitunnel`.
+
+Модельный fallback 1214 → 1017 виден на том же ответе: если 1214 у
+провайдера недоступна, запрос с `"model":"deepseek-v4.1-flash-1214"`
+всё равно вернёт 200, а в `extra_fields.routing_info` будет
+`is_fallback: true` и модель `deepseek/deepseek-v4.1-flash-1017`.
 
 ### Что осталось за рамками
 
