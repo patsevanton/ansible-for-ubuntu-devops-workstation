@@ -211,6 +211,14 @@ bifrost_aitunnel_base_url: https://api.aitunnel.ru
 bifrost_primary_provider: polza
 bifrost_fallback_provider: aitunnel
 
+# Модель по умолчанию (клиент opencode просит её у шлюза) и модель отката:
+# если 1214 недоступна у провайдера (503, model_access, retired model),
+# Bifrost повторяет запрос с 1017 — правило deepseek-1214-with-1017-fallback
+# ниже. У провайдеров разные id, поэтому реальные имена берутся из
+# bifrost_models.
+bifrost_default_model: deepseek-v4.1-flash-1214
+bifrost_fallback_model: deepseek-v4.1-flash-1017
+
 # Имена моделей у провайдеров различаются: polza использует id вида
 # <провайдер>/<модель>, aitunnel — короткий id. Клиент (opencode) шлёт
 # логическое имя, а Bifrost переводит его через aliases на ключе провайдера.
@@ -253,9 +261,32 @@ bifrost_config:
     enforce_auth_on_inference: false
   governance:
     routing_rules:
+      # Правило дефолтной модели обязано стоять раньше общего: priority
+      # уникален внутри scope, и при совпадении Bifrost пропускает второе
+      # правило с предупреждением. Поэтому у модельного правила 0, у общего 10.
+      - id: deepseek-1214-with-1017-fallback
+        name: "deepseek 1214 primary, deepseek 1017 fallback"
+        # Матчим и логическое имя клиента, и реальный id модели у polza:
+        # aliases не переписывают поле model до CEL, поэтому оба написания
+        # должны попадать в правило.
+        cel_expression: 'model == "{{ bifrost_default_model }}" || model == "{{ bifrost_models[bifrost_default_model].polza }}"'
+        priority: 0
+        targets:
+          - provider: "{{ bifrost_primary_provider }}"
+            weight: 1.0
+        # Fallback с явной моделью: 1214 бывает недоступна у провайдера
+        # (503, model_access, retired model), тогда тот же запрос уходит
+        # в 1017 — сначала в polza, затем в aitunnel. В fallback указаны
+        # реальные id провайдеров, alias для них уже не нужен.
+        fallbacks:
+          - provider: "{{ bifrost_primary_provider }}"
+            model: "{{ bifrost_models[bifrost_fallback_model].polza }}"
+          - provider: "{{ bifrost_fallback_provider }}"
+            model: "{{ bifrost_models[bifrost_fallback_model].aitunnel }}"
       - id: "{{ bifrost_routing_rule_id }}"
         name: "polza primary, aitunnel fallback"
         cel_expression: "true"
+        priority: 10
         targets:
           - provider: "{{ bifrost_primary_provider }}"
             weight: 1.0
