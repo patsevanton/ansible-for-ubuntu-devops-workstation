@@ -1409,7 +1409,9 @@ $EDITOR vars/secrets.yml   # polza_api_key, aitunnel_api_key
     },
     "models": {
       "deepseek-v4.1-flash-1017": { "name": "deepseek-v4.1-flash-1017" },
-      "deepseek-v4.1-flash-1214": { "name": "deepseek-v4.1-flash-1214" }
+      "deepseek-v4.1-flash-1214": { "name": "deepseek-v4.1-flash-1214" },
+      "minimax-m4": { "name": "minimax-m4" },
+      "ergo-1.0": { "name": "ergo-1.0" }
     }
   }
 }
