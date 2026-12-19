@@ -828,6 +828,7 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [Ouroboros](https://github.com/razzant/ouroboros) — AI-агент с десктопным приложением, CLI и web-интерфейсом.
 - [Orca](https://github.com/stablyai/orca) — IDE для параллельной работы агентов: рабочие пространства воркеров, координатор, чат и терминал, удалённые машины и мобильный клиент.
 - [OpenIDEA](https://github.com/l0ng-ai/openidea) — IDE в стиле IntelliJ IDEA на Rust: раскладка клавиш и tool windows, поиск по всему проекту, отладчик, Git, терминал, клиенты БД и HTTP для 60+ языков.
+- [RSCode](https://github.com/rokartur/rscode) — Visual Studio Code, переписанный на Rust без Electron: настройки, сочетания клавиш и расширения VS Code.
 - [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) — 85 навыков для bug bounty и red team: recon, классификация, триаж, отчёты, плюс CLI `cbh`.
 
 ### skills
@@ -1411,7 +1412,9 @@ $EDITOR vars/secrets.yml   # polza_api_key, aitunnel_api_key
       "deepseek-v4.1-flash-1017": { "name": "deepseek-v4.1-flash-1017" },
       "deepseek-v4.1-flash-1214": { "name": "deepseek-v4.1-flash-1214" },
       "minimax-m4": { "name": "minimax-m4" },
-      "ergo-1.0": { "name": "ergo-1.0" }
+      "ergo-1.0": { "name": "ergo-1.0" },
+      "gemini-helium": { "name": "gemini-helium" },
+      "gemini-4-hydrogen": { "name": "gemini-4-hydrogen" }
     }
   }
 }
@@ -2408,13 +2411,13 @@ playbook'ов (почему и как поставить в конкретном
 
 ---
 
-## herdr-app, pitwall, muxin, Maestro, ThinkRail, rtk, ocr, sentry, Bifrost, mcpc, opencode-mem, stealth-browser-mcp, Playwright, Scrapling, obscura, T3 Code, Caprock, Ouroboros, Orca, OpenIDEA и Claude-BugHunter — инструменты для AI-агентов
+## herdr-app, pitwall, muxin, Maestro, ThinkRail, rtk, ocr, sentry, Bifrost, mcpc, opencode-mem, stealth-browser-mcp, Playwright, Scrapling, obscura, T3 Code, Caprock, Ouroboros, Orca, OpenIDEA, RSCode и Claude-BugHunter — инструменты для AI-агентов
 
 Роль `ai_tools` ставит CLI, усиливающие coding-агентов (opencode и др.),
 локальную память, MCP-сервер браузера, Playwright, Scrapling, headless-браузер
 obscura и Google Chrome, stealth-браузер,
 GUI-приложения herdr-app, pitwall, muxin, Maestro, ThinkRail, T3 Code,
-Caprock, Ouroboros, Orca и OpenIDEA, а также навыки bug bounty и CLI `cbh`. Бинарники
+Caprock, Ouroboros, Orca, OpenIDEA и RSCode, а также навыки bug bounty и CLI `cbh`. Бинарники
 кладутся в `/usr/local/bin/` через роль `binaries` (версия — актуальная на
 момент запуска), `mcpc` — npm-пакетом в тот же каталог, pipx-пакеты — в
 изолированное окружение, herdr-app — в `~/.local/share/herdr-app`
@@ -2749,6 +2752,29 @@ dpkg-query -W -f='${Version}\n' open-idea
   `dpkg`, поэтому повторный прогон плейбука подтягивает новый релиз (как у
   остальных `.deb` из GitHub-релизов).
 - **Выключить установку:** `openidea_install: false` в
+  `roles/ai_tools/defaults/main.yml`.
+
+### RSCode — Visual Studio Code на Rust
+
+`rokartur/rscode` — порт Visual Studio Code на Rust/GPUI без Electron: тот же
+редактор, workbench и расширения VS Code (галерея Open VSX), настройки и
+сочетания клавиш VS Code. AI-функции, сервисы Microsoft, телеметрия, remote и
+туннели намеренно не портированы.
+
+Ставится официальным `.deb` из GitHub-релиза
+(`RSCode-{version}-linux-x64.deb`, пакет `rscode`) ролью `github_deb`:
+приложение в `/usr/share/rscode`, бинарник `/usr/bin/rscode`, ярлык
+`com.rokartur.rscode.desktop`. В релизе есть и arm64-ассет, но в роли берётся
+x64, как у остальных `.deb` из GitHub-релизов.
+
+```bash
+dpkg-query -W -f='${Version}\n' rscode
+```
+
+- **Данные:** `~/.rscode` (настройки, расширения, история).
+- **Обновление:** версия из `releases/latest` сравнивается с установленной в
+  `dpkg`, поэтому повторный прогон плейбука подтягивает новый релиз.
+- **Выключить установку:** `rscode_install: false` в
   `roles/ai_tools/defaults/main.yml`.
 
 ### Claude-BugHunter — навыки bug bounty и red team

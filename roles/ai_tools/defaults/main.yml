@@ -8,6 +8,8 @@
 #             терминал, MCP и skills в одном окне (телеметрия выключена).
 # OpenIDEA  — IDE в стиле IntelliJ IDEA на Rust: раскладка клавиш, tool
 #             windows, поиск по проекту, отладчик, Git, терминал, БД и HTTP.
+# RSCode    — порт Visual Studio Code на Rust без Electron: те же настройки,
+#             сочетания клавиш и расширения VS Code.
 # pitwall   — терминал для coding-агентов: worktree на задачу, PR/CI в строке
 #             вкладки, кросс-агентная оркестрация.
 # muxin     — GUI-хаб над машинами: агентские сессии, box-контейнеры, файлы,
@@ -29,8 +31,8 @@
 # releases/latest), mcpc — npm-пакетом в тот же каталог, playwright и
 # scrapling — pipx-пакетами в ~/.local/bin (каждый в своём venv).
 # herdr-app ставится в ~/.local/share/herdr-app
-# (симлинк и herdr-core — в ~/.local/bin), pitwall — в {{ bin_dir }}, muxin и
-# Maestro — официальными .deb через роль github_deb, ThinkRail — установщиком
+# (симлинк и herdr-core — в ~/.local/bin), pitwall — в {{ bin_dir }}, muxin,
+# Maestro и RSCode — официальными .deb через роль github_deb, ThinkRail — установщиком
 # в ~/.local/share/ai.thinkrail.app (обёртка и ярлык — в ~/.local).
 #
 # Интеграции с opencode:
@@ -236,6 +238,12 @@ bifrost_models:
   ergo-1.0:
     polza: amazon/ergo-1.0
     aitunnel: ergo-1.0
+  gemini-helium:
+    polza: google/gemini-helium
+    aitunnel: gemini-helium
+  gemini-4-hydrogen:
+    polza: google/gemini-4-hydrogen
+    aitunnel: gemini-4-hydrogen
 
 bifrost_polza_aliases: >-
   {{ dict(bifrost_models.keys() | list
@@ -556,8 +564,22 @@ orca_bin: /opt/Orca/orca-ide
 openidea_install: true
 openidea_bin: /usr/bin/openidea
 
-# Одиночные .deb из GitHub-релизов в этой роли: Orca, OpenIDEA, muxin
-# и Maestro. Поля элемента — как у роли github_deb (pkg, repo, asset, install).
+# --- RSCode: VS Code на Rust (.deb из GitHub-релиза) -------------------------
+# Порт Visual Studio Code на Rust/GPUI без Electron: редактор, workbench и
+# расширения VS Code (галерея Open VSX), настройки и сочетания клавиш VS Code.
+# AI-функции, сервисы Microsoft и телеметрия намеренно не портированы.
+#
+# Ставится официальным .deb (RSCode-{version}-linux-x64.deb, пакет rscode):
+# приложение в /usr/share/rscode, бинарник /usr/bin/rscode, ярлык
+# com.rokartur.rscode.desktop; зависимости (GTK, NSS, libsecret и т. п.)
+# подтягивает apt. В релизе есть и arm64, но здесь берётся x64-ассет, как у
+# остальных .deb из GitHub-релизов в этой роли. Данные — ~/.rscode.
+# Не нужно — rscode_install: false.
+rscode_install: true
+rscode_bin: /usr/bin/rscode
+
+# Одиночные .deb из GitHub-релизов в этой роли: Orca, OpenIDEA, muxin,
+# Maestro и RSCode. Поля элемента — как у роли github_deb (pkg, repo, asset, install).
 ai_tools_github_debs:
   - pkg: orca-ide
     repo: stablyai/orca
@@ -575,6 +597,10 @@ ai_tools_github_debs:
     repo: RunMaestro/Maestro
     asset: "maestro-{version}-amd64.deb"
     install: "{{ maestro_install }}"
+  - pkg: rscode
+    repo: rokartur/rscode
+    asset: "RSCode-{version}-linux-x64.deb"
+    install: "{{ rscode_install }}"
 
 # --- Claude-BugHunter: навыки bug bounty и red team --------------------------
 # Набор из 85 навыков для внешнего red team и bug bounty: recon и скоуп,
