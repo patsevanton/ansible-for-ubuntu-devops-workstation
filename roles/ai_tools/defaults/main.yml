@@ -230,6 +230,12 @@ bifrost_models:
   deepseek-v4.1-flash-1214:
     polza: deepseek/deepseek-v4.1-flash-1214
     aitunnel: deepseek-v4.1-flash-1214
+  minimax-m4:
+    polza: minimax/minimax-m4
+    aitunnel: minimax-m4
+  ergo-1.0:
+    polza: amazon/ergo-1.0
+    aitunnel: ergo-1.0
 
 bifrost_polza_aliases: >-
   {{ dict(bifrost_models.keys() | list
