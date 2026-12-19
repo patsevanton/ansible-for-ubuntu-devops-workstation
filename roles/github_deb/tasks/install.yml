@@ -156,6 +156,8 @@
         state: directory
         mode: "0755"
 
+    # Соединение с GitHub нестабильно, а стандартный таймаут get_url — 10
+    # секунд: TLS-хендшейк не успевает. Увеличиваем таймаут и повторяем.
     - name: Скачать .deb {{ github_deb_file }}
       become: true
       ansible.builtin.get_url:
@@ -164,6 +166,11 @@
         dest: "{{ github_deb_dir }}/{{ github_deb_file }}"
         mode: "0644"
         force: true
+        timeout: 60
+      register: github_deb_download
+      retries: 3
+      delay: 5
+      until: github_deb_download is succeeded
 
     - name: "Установить из .deb: {{ deb_item.pkg }}"
       become: true
