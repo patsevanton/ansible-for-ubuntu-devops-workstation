@@ -663,6 +663,9 @@
           enabled: "{{ muxin_install | default(true) }}"
         - path: /usr/bin/maestro
           enabled: "{{ maestro_install | default(true) }}"
+        # RSCode — GUI-редактор: чтобы не запускать окно, проверяем файл.
+        - path: /usr/bin/rscode
+          enabled: "{{ rscode_install | default(true) }}"
         # ThinkRail — GUI, --version открыл бы окно: проверяем обёртку и
         # распакованное приложение.
         - path: "{{ thinkrail_desktop_bin }}"

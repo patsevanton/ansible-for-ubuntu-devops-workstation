@@ -320,6 +320,7 @@ toolbox_overrides:
   t3 code: {domain: gui-desktop, agent: false}
   orca: {domain: gui-desktop, agent: false}
   textfold: {domain: gui-desktop, agent: false}
+  rscode: {domain: gui-desktop, agent: false}
 
   # Claude-BugHunter — навыки bug bounty в ~/.agents/skills плюс CLI cbh
   # (PyPI, pipx): recon, surface, classify, triage, report
