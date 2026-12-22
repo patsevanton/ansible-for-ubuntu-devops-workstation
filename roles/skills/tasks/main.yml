@@ -126,3 +126,17 @@
     _installed_after: "{{ (skills_lock_after.content | b64decode | from_json).skills.keys() | list }}"
     _missing_after: "{{ (skills_sources | map(attribute='skills') | flatten) | difference(_installed_after) }}"
   when: skills_pending | default([]) | length > 0
+
+# Статическая проверка установленных skills на индикаторы кампаний
+# TrojanPony (AIR, ноябрь 2026) и LeaderboardCoup (JFrog, декабрь 2026):
+# исполняемые файлы/DLL в каталогах skills, поддельные имена и строки
+# загрузчиков. Скрипт ничего не меняет и не ходит в сеть; при находках
+# прогон останавливается, чтобы заражённый skill не остался у агента.
+- name: Проверить skills на индикаторы вредоносных кампаний
+  ansible.builtin.command:
+    argv:
+      - python3
+      - "{{ playbook_dir }}/scripts/check-skills.py"
+      - "{{ skills_dir }}"
+  changed_when: false
+  when: not ansible_check_mode
