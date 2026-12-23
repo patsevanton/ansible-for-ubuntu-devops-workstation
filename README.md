@@ -139,6 +139,7 @@ mode не пишется: `copy` в dry-run ничего не меняет.
 - [gh](https://github.com/cli/cli) — GitHub CLI: пул-реквесты, issues, релизы, Actions.
 - [glab](https://gitlab.com/gitlab-org/cli) — GitLab CLI: MR, issues, пайплайны, релизы.
 - [gitlabcloner](https://github.com/Andrey039/gitlabcloner) — клонирование групп и подгрупп GitLab одной командой.
+- [ghorg](https://github.com/gabrie30/ghorg) — клонирование всех репозиториев организации или пользователя GitHub, GitLab, Bitbucket, Gitea, Codeberg, Sourcehut и Phorge в один каталог.
 - [glci](https://gitlab.com/gitlab-org/ci-cd/runner-tools/glci) — локальный запуск пайплайнов GitLab CI.
 - [pre-commit](https://github.com/pre-commit/pre-commit) — git-хуки из `.pre-commit-config.yaml`.
 - [prek](https://github.com/j178/prek) — Rust-замена pre-commit: тот же конфиг, параллельный запуск хуков и без Python-окружения на каждый прогон.
