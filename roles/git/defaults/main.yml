@@ -8,6 +8,8 @@
 #         GitHub, поэтому source=gitlab (тег берётся из редиректа
 #         gitlab.com/<repo>/-/releases/permalink/latest).
 # gitlabcloner — рекурсивное клонирование всех репозиториев GitLab-группы.
+# ghorg — клонирование всех репозиториев организации или пользователя:
+#         GitHub, GitLab, Bitbucket, Gitea, Codeberg, Sourcehut, Phorge.
 # glci  — локальный запуск GitLab CI/CD пайплайнов (GitLab runner tools):
 #         бинарник лежит не на GitHub, а в GitLab Generic Packages, поэтому
 #         source=gitlab (тег берётся из permalink/latest), а URL — API-путь.
@@ -42,6 +44,16 @@ git_binaries:
     repo: Andrey039/gitlabcloner
     url: "https://github.com/Andrey039/gitlabcloner/releases/download/{tag}/gitlabcloner-linux-amd64"
     archive: none
+  # ghorg — быстрое клонирование всех репозиториев организации или
+  # пользователя в один каталог с фильтрами, бэкапами и обновлением;
+  # дополняет gitlabcloner (только GitLab) и glaball (массовые команды).
+  # Релиз — ghorg_{version}_Linux_x86_64.tar.gz, бинарник ghorg в корне.
+  - name: ghorg
+    source: github
+    repo: gabrie30/ghorg
+    url: "https://github.com/gabrie30/ghorg/releases/download/{tag}/ghorg_{version}_Linux_x86_64.tar.gz"
+    archive: tar
+    member: ghorg
   - name: glci
     source: gitlab
     repo: gitlab-org/ci-cd/runner-tools/glci

@@ -308,6 +308,7 @@
         - "{{ bin_dir }}/spacer --version"
         - "{{ bin_dir }}/ghgrab --version"
         - "{{ bin_dir }}/gh-dash --version"
+        - "{{ bin_dir }}/ghorg version"
         # --skip-version-check обязателен: без него gitlabform лезет на PyPI
         # за последней версией без таймаута и виснет, если PyPI недоступен.
         - "{{ pipx_bin_dir }}/gitlabform --version --skip-version-check"
