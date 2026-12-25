@@ -118,6 +118,14 @@
     file: mcommander.yml
   when: mcommander_install
 
+# EcoPaste — GUI-менеджер буфера обмена из GitHub-релиза. Ставится и
+# обновляется ролью github_deb: версия из releases/latest сравнивается с dpkg.
+- name: Установить EcoPaste (менеджер буфера обмена, .deb)
+  ansible.builtin.include_role:
+    name: github_deb
+  vars:
+    github_deb_items: "{{ shell_github_debs }}"
+
 - name: Подключить devops-shell.sh из ~/.bashrc
   ansible.builtin.blockinfile:
     path: "{{ bashrc_path }}"

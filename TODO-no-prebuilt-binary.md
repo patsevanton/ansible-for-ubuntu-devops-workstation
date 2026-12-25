@@ -42,7 +42,6 @@
 | Безопасность | [flawz](https://github.com/orhun/flawz) | TUI-браузер CVE/уязвимостей | В релизе v0.4.1 только macOS/Windows и `flawz-installer.sh`; готового Linux-бинарника нет (`cargo build`). Фикс добавлен в main ([PR #114](https://github.com/orhun/flawz/pull/114)), но нового релиза после v0.4.1 нет — ставить можно со следующего |
 | Диагностика и железо | [bashdb](https://bashdb.sourceforge.net/) | отладчик bash-скриптов | В Ubuntu пакета нет; апстрим на SourceForge отдаёт только tarball с исходниками и `make install` |
 | Удалённый доступ | [Eternal Terminal](https://github.com/MisterTea/EternalTerminal) | ssh-сессия, которая сама переподключается | В релизе `et-v7.0.0` только `arm64.deb` и `orig.tar.gz`; для amd64 нужна сборка из исходников |
-| Буфер обмена | [EcoPaste](https://github.com/EcoPasteHub/EcoPaste) | кроссплатформенный менеджер буфера обмена с историей | В релизе `v1.1.0` только macOS и Windows (`.dmg`, `.exe`), Linux-сборки нет. Запрошено в [#1397](https://github.com/EcoPasteHub/EcoPaste/issues/1397) — открыт, PR с Linux-сборкой можно отправить самому |
 | Фаззинг | [honggfuzz](https://github.com/google/honggfuzz) | coverage-guided фаззер нативного кода с Linux perf/Intel PT и санитайзерами | В Ubuntu 26.04 пакета нет; в GitHub-релизах только исходники и `make`, linux-amd64 бинарников нет. Покрывается AFL++ и libFuzzer |
 | Фаззинг | [radamsa](https://gitlab.com/akihe/radamsa) | мутационный фаззер общего назначения | В Ubuntu 26.04 пакета нет; апстрим отдаёт исходники и `make`, готовых бинарников нет. `zzuf` закрывает простые мутации |
 | Фаззинг | [RESTler](https://github.com/microsoft/restler-fuzzer) | stateful-фаззинг REST по OpenAPI | Релизных бинарников нет: локальная сборка требует Python 3.12.8 и .NET 8, есть только Docker-сборка из исходников. Покрывается schemathesis и EvoMaster. Запрошено в [#850](https://github.com/microsoft/restler-fuzzer/issues/850) — открыт, PR с публикацией бинарников можно отправить самому |
@@ -84,6 +83,12 @@
   Ubuntu 26.04 пакет 2.1.5 — последняя версия до этого требования.
 
 ---
+
+## Убрано после проверки 2026-12-25
+
+- **EcoPaste** — добавлен в роль `shell`. Начиная с `v2.2.0` апстрим
+  публикует Linux-сборки (`ecopaste-<версия>-linux-x64.deb`, AppImage и
+  `pkg.tar.gz`); прежняя причина «Linux-сборки нет» больше не действует.
 
 ## Убрано после проверки 2026-11-05
 
