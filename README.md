@@ -2666,6 +2666,12 @@ cbh report finding.md --platform h1
   увеличивает контекст. Не нужен совсем: `bughunter_install: false` в
   `roles/ai_tools/defaults/main.yml`; только навыки без CLI —
   `bughunter_cli_install: false`.
+- **`hunt-file-upload` не ставится:** в его YAML-описании `\0` в
+  `shell.php\0.jpg` разбирается как nul-байт U+0000, попадает в системный
+  промпт и ломает запросы к провайдеру, отклоняющему NUL в JSON (HTTP 400).
+  Навык исключён из копирования (`bughunter_skills_excluded`), уже
+  установленный каталог удаляет роль `skills` через `skills_removed`.
+  Апстрим: [issue #483](https://github.com/elementalsouls/Claude-BugHunter/issues/483).
 - **Обновление:** навыки — удалить `~/.local/share/claude-bughunter` и
   прогнать плейбук заново (копирование идемпотентно); CLI — `-e
   app_update=true` или `pipx upgrade claude-bughunter`.
@@ -3128,7 +3134,9 @@ lock-файле `~/.agents/.skill-lock.json`. Идемпотентность: п
 Сейчас снимаются `grill-me`, `grilling`, `grill-with-docs` (mattpocock),
 `brainstorming` (obra/superpowers) и `domain-modeling`: интервью ведёт
 `interview-me`, остальные дают другую механику, а `grill-with-docs` тянет
-бумажный след (глоссарий и ADR), который не нужен.
+бумажный след (глоссарий и ADR), который не нужен. Ещё снимается
+`hunt-file-upload` (Claude-BugHunter) из-за nul-байта в YAML-описании,
+который ломает запросы к провайдеру.
 
 Список в `roles/skills/defaults/main.yml` (`skills_sources`) — реплика
 рабочего окружения: **68 skills из 20 источников**:

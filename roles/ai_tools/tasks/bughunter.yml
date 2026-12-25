@@ -53,7 +53,9 @@
   loop: "{{ bughunter_skills_found.files | default([]) }}"
   loop_control:
     label: "{{ item.path | basename }}"
-  when: bughunter_skills_install
+  when:
+    - bughunter_skills_install
+    - (item.path | basename) not in bughunter_skills_excluded
 
 # cbh — детерминированный runner без LLM (recon, surface, classify, triage,
 # report). У пакета нет обязательных зависимостей (requests — только в extra

@@ -461,6 +461,13 @@ bughunter_repo: https://github.com/elementalsouls/Claude-BugHunter
 bughunter_dir: "{{ home_dir }}/.local/share/claude-bughunter"
 bughunter_skills_install: true
 bughunter_skills_dir: "{{ home_dir }}/.agents/skills"
+# Навыки Claude-BugHunter, которые не копируем: hunt-file-upload содержит в
+# YAML-описании `shell.php\0.jpg`, и YAML разбирает `\0` как nul-байт U+0000.
+# Он попадает в системный промпт (`\u0000` в JSON) и ломает запросы к
+# провайдеру с HTTP 400 (issue elementalsouls/Claude-BugHunter#483).
+# Установленную копию удаляет роль skills через skills_removed.
+bughunter_skills_excluded:
+  - hunt-file-upload
 bughunter_cli_install: true
 bughunter_package: claude-bughunter
 

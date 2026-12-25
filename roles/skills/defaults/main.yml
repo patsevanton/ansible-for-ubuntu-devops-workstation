@@ -32,12 +32,16 @@ skills_agent: opencode
 # interview-me, а grill-me, grilling, grill-with-docs и brainstorming дают
 # другую механику (раунды, «MUST перед любой работой») и мешают ему.
 # domain-modeling не ставится вместе с grill-with-docs: бумажный след не нужен.
+# hunt-file-upload (Claude-BugHunter) снят из-за nul-байта в YAML-описании:
+# `shell.php\0.jpg` разбирается как U+0000 и ломает запросы к провайдеру
+# (issue elementalsouls/Claude-BugHunter#483).
 skills_removed:
   - grill-me
   - grilling
   - grill-with-docs
   - brainstorming
   - domain-modeling
+  - hunt-file-upload
 
 # Источники skills: git-репозиторий и перечень имён skills из него
 # (флаг -s у CLI `skills`), либо URL с well-known-индексом. Всего:
