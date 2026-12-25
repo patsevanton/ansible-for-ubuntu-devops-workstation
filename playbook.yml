@@ -71,6 +71,14 @@
       tags: [opencode]
     - role: ai_tools
       tags: [ai-tools]
+    # browser — браузеры, браузерная автоматизация и веб-скрейпинг
+    # (Google Chrome, stealth-browser-mcp, Playwright, Scrapling, moli, obscura).
+    - role: browser
+      tags: [browser]
+    # ide — GUI-IDE, редакторы и приложения для работы с coding-агентами
+    # (ThinkRail, Orca, OpenIDEA, RSCode, T3 Code, Caprock).
+    - role: ide
+      tags: [ide]
     - role: skills
       tags: [skills]
     - role: audio

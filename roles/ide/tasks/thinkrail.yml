@@ -176,7 +176,7 @@
     mode: "0755"
     content: |
       #!/bin/sh
-      # Телеметрия ThinkRail выключена: см. roles/ai_tools/tasks/thinkrail.yml.
+      # Телеметрия ThinkRail выключена: см. roles/ide/tasks/thinkrail.yml.
       export THINKRAIL_NO_ANALYTICS=1
       export THINKRAIL_POSTHOG_HOST={{ thinkrail_posthog_host }}
       export PI_TELEMETRY=0

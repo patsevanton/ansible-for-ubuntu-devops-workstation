@@ -103,7 +103,7 @@ export PIPX_BIN_DIR="${PIPX_BIN_DIR:-$HOME/.local/bin}"
 
 # --- Scrapling: браузер для фетчеров ---------------------------------------
 # Браузерные сборки Playwright/patchright плейбук не качает: Scrapling и
-# Playwright работают с системным Google Chrome из роли ai_tools. Без этой
+# Playwright работают с системным Google Chrome из роли browser. Без этой
 # переменной браузерные фетчеры Scrapling ищут свою сборку и падают.
 # Playwright сам канал не берёт из окружения — ему передаётся --channel chrome
 # (CLI) или channel="chrome" (в коде).

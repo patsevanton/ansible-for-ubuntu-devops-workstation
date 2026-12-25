@@ -810,28 +810,34 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [pitwall](https://github.com/quanticstudios/pitwall) — терминал для coding-агентов: worktree на задачу, статус, PR/CI и кросс-агентная оркестрация.
 - [muxin](https://github.com/LumaryLabsLLC/muxin) — GUI-хаб над машинами и агентами: сессии, box-контейнеры, файлы, GitHub и runners, MCP.
 - [Maestro](https://github.com/RunMaestro/Maestro) — GUI-оркестратор batch-сессий coding-агентов.
-- [ThinkRail](https://github.com/JetBrains/thinkrail) — GUI-IDE от JetBrains на движке pi: агентские сессии, диффы, терминал, MCP и skills в одном окне.
 - [rtk](https://github.com/rtk-ai/rtk) — прокси, который сжимает и фильтрует вывод перед отправкой в контекст LLM.
 - [abtop](https://github.com/graykode/abtop) — монитор сессий coding-агентов: токены, контекст, лимиты и порты.
-- [moli](https://github.com/lexmount/moli) — headless-браузер для агентов на Rust: Markdown, semantic tree и скриншоты, CDP, WebDriver Classic/BiDi.
-- [Playwright](https://playwright.dev/) — браузерная автоматизация: CLI и библиотека, работает с системным Chrome без загрузки своих браузеров.
-- [Scrapling](https://github.com/D4Vinci/Scrapling) — веб-скрейпинг: HTTP-фетчинг с браузерным отпечатком, парсинг CSS/XPath, пауки, CLI и MCP.
-- [obscura](https://github.com/h4ckf0r0day/obscura) — headless-браузер на Rust с рендерингом, скриншотами, PDF, CDP, CLI и MCP.
 - [ocr](https://github.com/alibaba/open-code-review) — AI-ревью по git-диффу через настраиваемый LLM-эндпоинт.
 - [kaeru](https://github.com/LamantinAI/kaeru) — локальная память агентов на графе: два слоя, история утверждений и provenance, MCP по HTTP.
 - [opencode-mem](https://github.com/tickernelz/opencode-mem) — локальная память для opencode: Turso/libSQL с векторным поиском, локальные эмбеддинги, авто-захват и web-UI.
 - [mcpc](https://github.com/apify/mcpc) — CLI-клиент MCP: подключение к серверу и вызов его tools/resources из терминала без агента.
 - [sentry](https://github.com/getsentry/toolkit) — Sentry CLI и stdio-MCP: разбор ошибок, события, трейсы и проекты Sentry, в том числе self-hosted.
 - [Bifrost](https://github.com/maximhq/bifrost) — OpenAI-совместимый LLM-шлюз: маршрутизация, fallback, virtual keys с бюджетами, MCP-шлюз, web UI и OTel (бинарник + systemd-юнит).
-- [stealth-browser-mcp](https://github.com/vibheksoni/stealth-browser-mcp) — MCP-сервер браузера для AI-агентов: навигация, DOM и перехват сети через CDP.
-- [Google Chrome](https://www.google.com/chrome/) — официальный .deb-пакет (нужен stealth-browser-mcp).
-- [T3 Code](https://github.com/pingdotgg/t3code) — графический пульт к coding-агентам (desktop, web, мобильные клиенты).
-- [Caprock](https://github.com/dspv/caprock) — наблюдение за сессиями coding-агентов: стоимость PR и сессий, лимиты плана, история и MCP для агентов.
 - [Ouroboros](https://github.com/razzant/ouroboros) — AI-агент с десктопным приложением, CLI и web-интерфейсом.
+- [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) — 85 навыков для bug bounty и red team: recon, классификация, триаж, отчёты, плюс CLI `cbh`.
+
+### browser
+
+- [Google Chrome](https://www.google.com/chrome/) — официальный .deb-пакет (нужен stealth-browser-mcp).
+- [stealth-browser-mcp](https://github.com/vibheksoni/stealth-browser-mcp) — MCP-сервер браузера для AI-агентов: навигация, DOM и перехват сети через CDP.
+- [Playwright](https://playwright.dev/) — браузерная автоматизация: CLI и библиотека, работает с системным Chrome без загрузки своих браузеров.
+- [Scrapling](https://github.com/D4Vinci/Scrapling) — веб-скрейпинг: HTTP-фетчинг с браузерным отпечатком, парсинг CSS/XPath, пауки, CLI и MCP.
+- [moli](https://github.com/lexmount/moli) — headless-браузер для агентов на Rust: Markdown, semantic tree и скриншоты, CDP, WebDriver Classic/BiDi.
+- [obscura](https://github.com/h4ckf0r0day/obscura) — headless-браузер на Rust с рендерингом, скриншотами, PDF, CDP, CLI и MCP.
+
+### ide
+
+- [ThinkRail](https://github.com/JetBrains/thinkrail) — GUI-IDE от JetBrains на движке pi: агентские сессии, диффы, терминал, MCP и skills в одном окне.
 - [Orca](https://github.com/stablyai/orca) — IDE для параллельной работы агентов: рабочие пространства воркеров, координатор, чат и терминал, удалённые машины и мобильный клиент.
 - [OpenIDEA](https://github.com/l0ng-ai/openidea) — IDE в стиле IntelliJ IDEA на Rust: раскладка клавиш и tool windows, поиск по всему проекту, отладчик, Git, терминал, клиенты БД и HTTP для 60+ языков.
 - [RSCode](https://github.com/rokartur/rscode) — Visual Studio Code, переписанный на Rust без Electron: настройки, сочетания клавиш и расширения VS Code.
-- [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) — 85 навыков для bug bounty и red team: recon, классификация, триаж, отчёты, плюс CLI `cbh`.
+- [T3 Code](https://github.com/pingdotgg/t3code) — графический пульт к coding-агентам (desktop, web, мобильные клиенты).
+- [Caprock](https://github.com/dspv/caprock) — наблюдение за сессиями coding-агентов: стоимость PR и сессий, лимиты плана, история и MCP для агентов.
 
 ### skills
 
@@ -2413,21 +2419,20 @@ playbook'ов (почему и как поставить в конкретном
 
 ---
 
-## herdr-app, pitwall, muxin, Maestro, ThinkRail, rtk, ocr, sentry, Bifrost, mcpc, opencode-mem, stealth-browser-mcp, Playwright, Scrapling, obscura, T3 Code, Caprock, Ouroboros, Orca, OpenIDEA, RSCode и Claude-BugHunter — инструменты для AI-агентов
+## herdr-app, pitwall, muxin, Maestro, rtk, ocr, sentry, Bifrost, mcpc, opencode-mem, Ouroboros и Claude-BugHunter — инструменты для AI-агентов
 
 Роль `ai_tools` ставит CLI, усиливающие coding-агентов (opencode и др.),
-локальную память, MCP-сервер браузера, Playwright, Scrapling, headless-браузер
-obscura и Google Chrome, stealth-браузер,
-GUI-приложения herdr-app, pitwall, muxin, Maestro, ThinkRail, T3 Code,
-Caprock, Ouroboros, Orca, OpenIDEA и RSCode, а также навыки bug bounty и CLI `cbh`. Бинарники
-кладутся в `/usr/local/bin/` через роль `binaries` (версия — актуальная на
-момент запуска), `mcpc` — npm-пакетом в тот же каталог, pipx-пакеты — в
-изолированное окружение, herdr-app — в `~/.local/share/herdr-app`
-(`herdr-core` и `hc` — в `~/.local/bin`), ThinkRail — установщиком в
-`~/.local/share/ai.thinkrail.app` (обёртка `thinkrail-desktop` — в
-`~/.local/bin`). Плагин памяти **opencode-mem** бинарника не ставит:
-npm-пакет качает сам opencode, роль регистрирует пакет в глобальном конфиге,
-кладёт его настройки и заранее скачивает модель эмбеддингов.
+локальную память, MCP-клиент, LLM-шлюз Bifrost, GUI-приложения herdr-app,
+pitwall, muxin, Maestro и Ouroboros, а также навыки bug bounty и CLI `cbh`.
+Бинарники кладутся в `/usr/local/bin/` через роль `binaries` (версия —
+актуальная на момент запуска), `mcpc` — npm-пакетом в тот же каталог,
+pipx-пакеты — в изолированное окружение, herdr-app — в
+`~/.local/share/herdr-app` (`herdr-core` и `hc` — в `~/.local/bin`).
+Плагин памяти **opencode-mem** бинарника не ставит: npm-пакет качает сам
+opencode, роль регистрирует пакет в глобальном конфиге, кладёт его настройки
+и заранее скачивает модель эмбеддингов. Браузеры, браузерная автоматизация и
+скрейпинг вынесены в роль `browser`, GUI-IDE и приложения для
+coding-агентов — в роль `ide`.
 
 - **herdr-app** (`herdrdev/herdr-app`) — графическая оболочка над
   `herdr-core` (`hc`): окно со spaces/tabs/terminals, состояние агентов
@@ -2454,22 +2459,6 @@ npm-пакет качает сам opencode, роль регистрирует �
   permissions и авторизация работают так же, как при прямом запуске агента.
   Ставится официальным .deb (пакет `maestro`, `/opt/Maestro`, симлинк
   `/usr/bin/maestro`).
-- **ThinkRail** (`JetBrains/thinkrail`) — GUI-IDE на собственном движке `pi`
-  (не оболочка над opencode): агентские сессии, диффы, терминал, MCP и skills
-  в одном окне. Ставится self-extractor'ом из релиза
-  `thinkrail-desktop-linux-{x64,arm64}.tar.gz`: приложение — в
-  `~/.local/share/ai.thinkrail.app`, ярлык — в `~/.local/share/applications`,
-  запуск из терминала — через обёртку `~/.local/bin/thinkrail-desktop`.
-  Зависимости (WebKitGTK 4.1, Ayatana AppIndicator 3, librsvg 2, libnotify)
-  роль ставит через apt; GTK 3 приходит транзитивно.
-  Телеметрия выключена на всех путях запуска: `THINKRAIL_NO_ANALYTICS=1`,
-  `PI_TELEMETRY=0` и `THINKRAIL_POSTHOG_HOST=http://127.0.0.1:9` (базовый
-  канал PostHog шлёт `app_started` даже без согласия, поэтому SDK уведён на
-  локальный discard-порт), плюс `enableAnalytics` и
-  `enableInstallTelemetry: false` в `~/.pi/agent/settings.json`, если файла
-  ещё нет. Идемпотентность — по наличию `stable/app/bin/launcher`;
-  переустановка (`-e app_update=true`) сохраняет `~/.thinkrail` и
-  `preferences.json`.
 - **rtk** (`rtk-ai/rtk`) — прокси-обёртка над утилитами (`rtk git`, `rtk ls`,
   `rtk kubectl`, …): сжимает и фильтрует вывод (логи, diff, таблицы), прежде
   чем он попадёт в контекст LLM.
@@ -2607,69 +2596,6 @@ opencode plugin remove opencode-mem  # убрать плагин
   офлайн памяти нет. Причина отказа — в
   [`not-install.md`](not-install.md).
 
-### T3 Code — графический пульт к агентам
-
-`pingdotgg/t3code` — один локальный сервер на ноутбуке и несколько клиентов к
-нему: десктопное приложение (Electron), веб-клиент и мобильные приложения
-iOS/Android. T3 Code не запускает «своих» агентов, а подхватывает уже
-установленные и авторизованные CLI — Claude Code, Codex, Cursor, Grok Build,
-opencode и Google Antigravity: показывает сессии, статус, диффы и позволяет
-выдавать задачи из одного окна (в том числе с телефона).
-
-Ставится официальным `.deb` из GitHub-релиза (`T3-Code-{version}-amd64.deb`),
-приложение распаковывается в `/opt`, ярлык — `/usr/bin/t3code`:
-
-```bash
-t3code --version
-```
-
-- **Идемпотентность:** если `/usr/bin/t3code` уже есть, роль ничего не
-  скачивает. Обновить — запустить установку вручную (`sudo apt install
-  ./T3-Code-*.deb` из свежего релиза) или удалить приложение и прогнать плейбук.
-- **Зависимости** (libgtk-3, libnss3, libasound2t64, libsecret-1-0 и т. п.)
-  подтягиваются из репозитория Ubuntu: пакет ставится модулем `apt`, а не
-  `dpkg`.
-- **CLI `t3`** (headless-сервер, `t3 service install` в фон, `t3 pair` для
-  телефона, `t3 update`) в `.deb` не входит. Он нужен, когда T3 Code работает
-  без десктопного приложения — тогда ставится официальным скриптом:
-  `curl -fsSL https://t3.codes/install.sh | sh` (кладёт в `~/.t3`, симлинк —
-  в `~/.local/bin`). Плейбук его не ставит: на ноутбуке хватает приложения.
-- **Данные и проекты** T3 Code хранит у себя (`~/.t3` у CLI, каталог приложения
-  у `.deb`); удаление пакета их не трогает.
-
-### Caprock — наблюдение за сессиями агентов
-
-`dspv/caprock` — десктопное приложение и локальный демон для наблюдения за
-coding-агентами: Claude Code, Codex, OpenCode 1/2, Gemini CLI, Hermes Agent и
-DeepSeek Harness. Показывает сессии в вкладках и сплитах, кто ждёт ответа, что
-стоит следующий вызов при текущем контексте, стоимость каждого PR и сессии по
-ценам API, лимиты плана (5-часовое и недельное окно), историю после очистки
-транскриптов и MCP-сервер `caprock mcp` для агентов. Данные — SQLite на диске,
-сервер слушает только loopback, аккаунта и телеметрии нет.
-
-Ставится официальным `.deb` из GitHub-релиза (`Caprock-Linux.deb`, постоянное
-имя ассета): `/usr/bin/caprock` (демон и CLI), `/usr/bin/caprock-app` (GUI),
-`/usr/bin/caprock-pty-host`, ярлык в меню приложений. Зависимости
-(libwebkit2gtk-4.1-0, libgtk-3-0, libayatana-appindicator3-1) подтягивает apt.
-
-```bash
-caprock --version
-caprock up        # демон и дашборд на http://127.0.0.1:22776
-caprock status    # демон, хуки и приём истории
-```
-
-- **Хуки Claude Code.** `caprock up` предлагает прописать хук и status line в
-  `~/.claude/settings.json` (с бэкапом файла). Плейбук этого не делает:
-  согласие остаётся за пользователем, а история читается из транскриптов и без
-  хука.
-- **Автозапуск.** `caprock service install` создаёт пользовательский
-  systemd-юнит. Плейбук его не включает: приложение запускается из меню или
-  командой `caprock up`.
-- **Выключить установку:** `caprock_install: false` в
-  `roles/ai_tools/defaults/main.yml`.
-- **Идемпотентность:** есть `/usr/bin/caprock` — роль ничего не качает.
-  Обновить — удалить пакет и прогнать плейбук.
-
 ### Ouroboros — AI-агент с десктопом, CLI и web-интерфейсом
 
 `razzant/ouroboros` — general-purpose агент, который держит идентичность,
@@ -2697,87 +2623,6 @@ ouroboros run --start "2+2?"
 - **Данные** — `~/Ouroboros/data`. Удаление пакета их не трогает, чистить
   вручную.
 - **Идемпотентность:** есть `/usr/bin/ouroboros` — роль ничего не качает.
-
-### Orca — IDE для параллельной работы агентов
-
-`stablyai/orca` — десктопное приложение к флоту coding-агентов: рабочие
-пространства под воркеров, координатор, который раздаёт задачи, чат и обычный
-терминал в одном окне (разговор переезжает из чата в CLI без потери
-контекста), удалённые машины, мобильный клиент и боты из Slack, Linear и
-GitHub. Своих агентов Orca не запускает: работает с локально установленными и
-авторизованными Claude Code или Codex на вашей подписке.
-
-Ставится официальным `.deb` из GitHub-релиза
-(`orca-ide_{version}_amd64.deb`, пакет `orca-ide`) ролью `github_deb`:
-приложение распаковывается в `/opt/Orca`, ярлык — `orca-ide.desktop`.
-
-```bash
-dpkg-query -W -f='${Version}\n' orca-ide
-/opt/Orca/orca-ide
-```
-
-- **Размер:** `.deb` ~213 МБ, установка ~700 МБ. Зависимости (GTK, NSS,
-  libsecret, `xdotool`, `xclip`, `xvfb` и т. п.) подтягивает apt.
-- **Обновление:** версия из `releases/latest` сравнивается с установленной в
-  `dpkg`, поэтому повторный прогон плейбука подтягивает новый релиз (как у
-  остальных `.deb` из GitHub-релизов).
-- **Установка стоит вне `PATH`:** ярлык в меню приложений есть, а команды в
-  `/usr/local/bin` пакет не создаёт — запуск из терминала это
-  `/opt/Orca/orca-ide`.
-- **Выключить установку:** `orca_install: false` в
-  `roles/ai_tools/defaults/main.yml`.
-
-### OpenIDEA — IDE в стиле IntelliJ IDEA на Rust
-
-`l0ng-ai/openidea` — нативная IDE на Rust/Tauri, которая переносит привычный
-по IntelliJ IDEA рабочий процесс в приложение без JVM: раскладка клавиш, tool
-windows, поиск по всему проекту, редактор с code insight, отладчик по DAP,
-Git, терминал, клиенты баз данных и HTTP. Языки подключаются через LSP — в
-описании проекта их больше 60. Плагины — WebAssembly-компоненты, ставятся из
-Settings › Plugins.
-
-Ставится официальным `.deb` из GitHub-релиза
-(`OpenIDEA_{version}_amd64.deb`) ролью `github_deb`. Имя пакета в dpkg —
-`open-idea`, оно не совпадает с именем приложения, поэтому версия для
-сравнения берётся по нему. Пакет кладёт `/usr/bin/openidea`, приложение — в
-`/usr/lib/OpenIDEA`, ярлык — `/usr/share/applications/OpenIDEA.desktop`,
-иконки — в `hicolor`.
-
-```bash
-openidea --version
-dpkg-query -W -f='${Version}\n' open-idea
-```
-
-- **Размер:** `.deb` ~90 МБ, бинарник после установки ~300 МБ. Зависимости
-  (libwebkit2gtk-4.1-0, libgtk-3-0) подтягивает apt.
-- **Обновление:** версия из `releases/latest` сравнивается с установленной в
-  `dpkg`, поэтому повторный прогон плейбука подтягивает новый релиз (как у
-  остальных `.deb` из GitHub-релизов).
-- **Выключить установку:** `openidea_install: false` в
-  `roles/ai_tools/defaults/main.yml`.
-
-### RSCode — Visual Studio Code на Rust
-
-`rokartur/rscode` — порт Visual Studio Code на Rust/GPUI без Electron: тот же
-редактор, workbench и расширения VS Code (галерея Open VSX), настройки и
-сочетания клавиш VS Code. AI-функции, сервисы Microsoft, телеметрия, remote и
-туннели намеренно не портированы.
-
-Ставится официальным `.deb` из GitHub-релиза
-(`RSCode-{version}-linux-x64.deb`, пакет `rscode`) ролью `github_deb`:
-приложение в `/usr/share/rscode`, бинарник `/usr/bin/rscode`, ярлык
-`com.rokartur.rscode.desktop`. В релизе есть и arm64-ассет, но в роли берётся
-x64, как у остальных `.deb` из GitHub-релизов.
-
-```bash
-dpkg-query -W -f='${Version}\n' rscode
-```
-
-- **Данные:** `~/.rscode` (настройки, расширения, история).
-- **Обновление:** версия из `releases/latest` сравнивается с установленной в
-  `dpkg`, поэтому повторный прогон плейбука подтягивает новый релиз.
-- **Выключить установку:** `rscode_install: false` в
-  `roles/ai_tools/defaults/main.yml`.
 
 ### Claude-BugHunter — навыки bug bounty и red team
 
@@ -2824,62 +2669,6 @@ cbh report finding.md --platform h1
 - **Обновление:** навыки — удалить `~/.local/share/claude-bughunter` и
   прогнать плейбук заново (копирование идемпотентно); CLI — `-e
   app_update=true` или `pipx upgrade claude-bughunter`.
-
-### stealth-browser-mcp — MCP-сервер браузера
-
-`vibheksoni/stealth-browser-mcp` — MCP-сервер для AI-клиентов (opencode,
-Claude, Cursor): навигация, извлечение DOM и CSS, перехват запросов и ответов,
-cookie/storage, CDP-команды и хуки на сеть. Работает через `nodriver` и
-запускает настоящий Chrome/Chromium/Edge, поэтому проходит часть проверок
-Cloudflare/Queue-It, где палится Playwright (результат зависит от сайта,
-региона и версии браузера).
-
-Ставится из PyPI через pipx (роль `pipx_apps`): изолированный venv, шим
-`stealth-browser-mcp` в `~/.local/bin`, sudo не нужен. PyPI-пакет называется
-`browserstealthmcp` — имя `stealth-browser-mcp` на PyPI занято другим,
-не относящимся к проекту пакетом.
-
-```bash
-stealth-browser-mcp --list-sections
-stealth-browser-mcp --minimal   # 21 инструмент вместо 101
-```
-
-- **Браузер:** роль ставит Google Chrome официальным `.deb`
-  (`google-chrome-stable_current_amd64.deb`, ~150 МБ; качается только если
-  `/usr/bin/google-chrome` ещё нет). Пакет сам подключает свой
-  apt-репозиторий (`/etc/apt/sources.list.d/google-chrome.sources` и ключ
-  `/usr/share/keyrings/google-chrome.gpg`), поэтому обновления дальше
-  приходят обычным `apt upgrade`; своих source-файлов плейбук не пишет.
-  В Ubuntu Chromium есть только как snap, а confinement ограничивает доступ
-  к профилю и `DevToolsActivePort` (он остаётся в приватном `/tmp` снапа),
-  поэтому CDP-подключение из nodriver там не гарантировано. Сервер находит
-  `/usr/bin/google-chrome` сам; другой Chromium (например, Yandex) задаётся
-  переменной `STEALTH_BROWSER_EXECUTABLE` в конфиге MCP-клиента:
-  `"env": {"STEALTH_BROWSER_EXECUTABLE": "/usr/bin/yandex-browser"}`.
-- **Выключить браузер:** `google_chrome_install: false` в
-  `roles/ai_tools/defaults/main.yml`.
-- **Подключение** — вручную в `~/.config/opencode/opencode.json` (плейбук
-  конфиг MCP-клиента не пишет, как и для `kubernetes-mcp-server`):
-
-  ```json
-  "mcp": {
-    "stealth-browser": {
-      "type": "local",
-      "command": ["/home/<user>/.local/bin/stealth-browser-mcp"],
-      "enabled": true
-    }
-  }
-  ```
-
-  Claude/Cursor (`mcpServers`): `{"command": "stealth-browser-mcp", "args": []}`.
-- **Идемпотентность:** есть шим — роль не трогает пакет. Обновление —
-  `-e app_update=true` или `pipx upgrade browserstealthmcp`.
-- **Безопасность:** сервер даёт доступ к cookies, локальным файлам и CDP,
-  поэтому запускать его только по stdio с доверенным клиентом. HTTP-транспорт
-  (`--transport http`) без `STEALTH_BROWSER_MCP_AUTH_TOKEN` наружу не
-  выставлять.
-- **Выключить MCP-сервер:** `stealth_browser_mcp_install: false` в
-  `roles/ai_tools/defaults/main.yml`.
 
 ### ocr — AI-ревью по диффу
 
@@ -2953,6 +2742,117 @@ kaeru-mcp --help
   `releases/latest`; `app_update=true` обновляет бинарник, юнит
   перезапускается только при изменении шаблона.
 
+### Конфиги
+
+- **rtk** — генерируется динамически, без хранения готового TOML в `files/`
+  (схема конфига может меняться между версиями): если `~/.config/rtk/config.toml`
+  нет, запускается `rtk config --create` (актуальный дефолт), затем всегда
+  `rtk telemetry disable` — телеметрия выключена и зафиксирован явный отказ от
+  согласия (`consent: no`; дефолтный `--create` оставляет `consent: never asked`).
+- **opencode-mem** — `~/.config/opencode/opencode-mem.jsonc`: статичный
+  `files/opencode-mem.jsonc` (модель `Xenova/bge-m3`, квантование `q8`, порог
+  `0.25`), если плагин ещё не создал свой файл; в существующем файле плейбук
+  правит только эти три ключа, остальные настройки не трогает. Веса модели
+  лежат в `~/.opencode-mem/data/.cache` и качаются задачей плейбука заранее.
+
+### Интеграции с opencode
+
+Роль `ai_tools` устанавливает две интеграции (каталог `~/.config/opencode/`
+на этот момент уже создан ролью `opencode`):
+
+- **rtk** — `rtk init -g --opencode --no-patch` кладёт `plugins/rtk.ts`:
+  перехватывает `tool.execute.before` для команд bash/shell и переписывает их
+  через `rtk hook opencode` (движок переписывания — в самом rtk).
+- **opencode-mem** — `opencode plugin add opencode-mem` дописывает пакет в
+  массив `plugins` файла `opencode.jsonc`; файл настроек и данные плагин
+  создаёт себе сам (`~/.config/opencode/opencode-mem.jsonc`,
+  `~/.opencode-mem/`).
+
+Все эти команды идемпотентны (перезаписывают свои файлы тем же содержимым, а
+`plugin add` на повторном прогоне печатает «already configured») и не
+запрашивают подтверждения без TTY.
+
+**pitwall** подключается вручную: `pitwall hooks install` кладёт
+`plugins/pitwall.js` и `plugins/pitwall/tui.js`, а также хуки в
+`~/.claude/settings.json` и `~/.codex/hooks.json`. Роль этот шаг не выполняет,
+чтобы не менять конфиги других агентов без явного согласия.
+
+`rtk init -g --opencode` помимо плагина создаёт побочные файлы для Claude Code
+(`~/.claude/CLAUDE.md`, `~/.claude/RTK.md`) и пустой шаблон
+`~/.config/rtk/filters.toml` — opencode-плагину они не нужны, поэтому роль
+удаляет их отдельными задачами.
+
+---
+
+## Google Chrome, stealth-browser-mcp, Playwright, Scrapling, moli и obscura — браузеры и скрейпинг
+
+Роль `browser` ставит браузеры, браузерную автоматизацию и веб-скрейпинг:
+Google Chrome, stealth-browser-mcp, Playwright, Scrapling, moli и obscura.
+Бинарники moli и obscura кладутся в `/usr/local/bin/` через роль `binaries`
+(версия — актуальная на момент запуска, без GitHub API — через редирект
+`releases/latest`), Playwright и Scrapling — pipx-пакетами в `~/.local/bin`
+(каждый в своём venv), Google Chrome — официальным `.deb`. Playwright и
+Scrapling работают с системным Chrome, браузерные сборки не скачиваются;
+moli и obscura рендерят сами, без Chromium. Флаги
+(`google_chrome_install`, `stealth_browser_mcp_install`,
+`playwright_install`, `scrapling_install`) по умолчанию включены.
+
+### stealth-browser-mcp — MCP-сервер браузера
+
+`vibheksoni/stealth-browser-mcp` — MCP-сервер для AI-клиентов (opencode,
+Claude, Cursor): навигация, извлечение DOM и CSS, перехват запросов и ответов,
+cookie/storage, CDP-команды и хуки на сеть. Работает через `nodriver` и
+запускает настоящий Chrome/Chromium/Edge, поэтому проходит часть проверок
+Cloudflare/Queue-It, где палится Playwright (результат зависит от сайта,
+региона и версии браузера).
+
+Ставится из PyPI через pipx (роль `pipx_apps`): изолированный venv, шим
+`stealth-browser-mcp` в `~/.local/bin`, sudo не нужен. PyPI-пакет называется
+`browserstealthmcp` — имя `stealth-browser-mcp` на PyPI занято другим,
+не относящимся к проекту пакетом.
+
+```bash
+stealth-browser-mcp --list-sections
+stealth-browser-mcp --minimal   # 21 инструмент вместо 101
+```
+
+- **Браузер:** роль ставит Google Chrome официальным `.deb`
+  (`google-chrome-stable_current_amd64.deb`, ~150 МБ; качается только если
+  `/usr/bin/google-chrome` ещё нет). Пакет сам подключает свой
+  apt-репозиторий (`/etc/apt/sources.list.d/google-chrome.sources` и ключ
+  `/usr/share/keyrings/google-chrome.gpg`), поэтому обновления дальше
+  приходят обычным `apt upgrade`; своих source-файлов плейбук не пишет.
+  В Ubuntu Chromium есть только как snap, а confinement ограничивает доступ
+  к профилю и `DevToolsActivePort` (он остаётся в приватном `/tmp` снапа),
+  поэтому CDP-подключение из nodriver там не гарантировано. Сервер находит
+  `/usr/bin/google-chrome` сам; другой Chromium (например, Yandex) задаётся
+  переменной `STEALTH_BROWSER_EXECUTABLE` в конфиге MCP-клиента:
+  `"env": {"STEALTH_BROWSER_EXECUTABLE": "/usr/bin/yandex-browser"}`.
+- **Выключить браузер:** `google_chrome_install: false` в
+  `roles/browser/defaults/main.yml`.
+- **Подключение** — вручную в `~/.config/opencode/opencode.json` (плейбук
+  конфиг MCP-клиента не пишет, как и для `kubernetes-mcp-server`):
+
+  ```json
+  "mcp": {
+    "stealth-browser": {
+      "type": "local",
+      "command": ["/home/<user>/.local/bin/stealth-browser-mcp"],
+      "enabled": true
+    }
+  }
+  ```
+
+  Claude/Cursor (`mcpServers`): `{"command": "stealth-browser-mcp", "args": []}`.
+- **Идемпотентность:** есть шим — роль не трогает пакет. Обновление —
+  `-e app_update=true` или `pipx upgrade browserstealthmcp`.
+- **Безопасность:** сервер даёт доступ к cookies, локальным файлам и CDP,
+  поэтому запускать его только по stdio с доверенным клиентом. HTTP-транспорт
+  (`--transport http`) без `STEALTH_BROWSER_MCP_AUTH_TOKEN` наружу не
+  выставлять.
+- **Выключить MCP-сервер:** `stealth_browser_mcp_install: false` в
+  `roles/browser/defaults/main.yml`.
+
 ### Playwright, Scrapling и obscura — браузер и скрейпинг
 
 `playwright` и `scrapling` ставятся через pipx в отдельные venv, `obscura` —
@@ -3016,52 +2916,185 @@ kaeru-mcp --help
   `releases/latest`), и pipx-пакеты playwright со scrapling; вручную —
   `pipx upgrade playwright` и `pipx upgrade scrapling`. Выключить:
   `playwright_install: false`, `scrapling_install: false`; obscura —
-  удалить запись из `ai_tools_binaries`.
+  удалить запись из `browser_binaries`.
 - **CloakBrowser не ставится:** требует лицензионный ключ на каждый запуск
   (бесплатный приходит на email и даёт одну одновременную сессию), без ключа
   не скачивается даже его Chromium. Причина отказа — в
   [`not-install.md`](not-install.md), stealth-задачи закрывают
   `obscura --stealth` и `stealth-browser-mcp`.
 
-### Конфиги
+---
 
-- **rtk** — генерируется динамически, без хранения готового TOML в `files/`
-  (схема конфига может меняться между версиями): если `~/.config/rtk/config.toml`
-  нет, запускается `rtk config --create` (актуальный дефолт), затем всегда
-  `rtk telemetry disable` — телеметрия выключена и зафиксирован явный отказ от
-  согласия (`consent: no`; дефолтный `--create` оставляет `consent: never asked`).
-- **opencode-mem** — `~/.config/opencode/opencode-mem.jsonc`: статичный
-  `files/opencode-mem.jsonc` (модель `Xenova/bge-m3`, квантование `q8`, порог
-  `0.25`), если плагин ещё не создал свой файл; в существующем файле плейбук
-  правит только эти три ключа, остальные настройки не трогает. Веса модели
-  лежат в `~/.opencode-mem/data/.cache` и качаются задачей плейбука заранее.
+## ThinkRail, Orca, OpenIDEA, RSCode, T3 Code и Caprock — GUI-IDE и приложения для coding-агентов
 
-### Интеграции с opencode
+Роль `ide` ставит GUI-IDE, редакторы и приложения для работы с
+coding-агентами: ThinkRail, Orca, OpenIDEA, RSCode, T3 Code и Caprock.
+Orca, OpenIDEA и RSCode ставятся официальными `.deb` через роль `github_deb`,
+T3 Code и Caprock — своими задачами роли `ide`, ThinkRail — self-extractor'ом
+в `~/.local/share/ai.thinkrail.app` (обёртка `thinkrail-desktop` — в
+`~/.local/bin`). Флаги установки у всех прежние (`*_install`) и по умолчанию
+включены.
 
-Роль `ai_tools` устанавливает две интеграции (каталог `~/.config/opencode/`
-на этот момент уже создан ролью `opencode`):
+- **ThinkRail** (`JetBrains/thinkrail`) — GUI-IDE на собственном движке `pi`
+  (не оболочка над opencode): агентские сессии, диффы, терминал, MCP и skills
+  в одном окне. Ставится self-extractor'ом из релиза
+  `thinkrail-desktop-linux-{x64,arm64}.tar.gz`: приложение — в
+  `~/.local/share/ai.thinkrail.app`, ярлык — в `~/.local/share/applications`,
+  запуск из терминала — через обёртку `~/.local/bin/thinkrail-desktop`.
+  Зависимости (WebKitGTK 4.1, Ayatana AppIndicator 3, librsvg 2, libnotify)
+  роль ставит через apt; GTK 3 приходит транзитивно.
+  Телеметрия выключена на всех путях запуска: `THINKRAIL_NO_ANALYTICS=1`,
+  `PI_TELEMETRY=0` и `THINKRAIL_POSTHOG_HOST=http://127.0.0.1:9` (базовый
+  канал PostHog шлёт `app_started` даже без согласия, поэтому SDK уведён на
+  локальный discard-порт), плюс `enableAnalytics` и
+  `enableInstallTelemetry: false` в `~/.pi/agent/settings.json`, если файла
+  ещё нет. Идемпотентность — по наличию `stable/app/bin/launcher`;
+  переустановка (`-e app_update=true`) сохраняет `~/.thinkrail` и
+  `preferences.json`.
 
-- **rtk** — `rtk init -g --opencode --no-patch` кладёт `plugins/rtk.ts`:
-  перехватывает `tool.execute.before` для команд bash/shell и переписывает их
-  через `rtk hook opencode` (движок переписывания — в самом rtk).
-- **opencode-mem** — `opencode plugin add opencode-mem` дописывает пакет в
-  массив `plugins` файла `opencode.jsonc`; файл настроек и данные плагин
-  создаёт себе сам (`~/.config/opencode/opencode-mem.jsonc`,
-  `~/.opencode-mem/`).
+### T3 Code — графический пульт к агентам
 
-Все эти команды идемпотентны (перезаписывают свои файлы тем же содержимым, а
-`plugin add` на повторном прогоне печатает «already configured») и не
-запрашивают подтверждения без TTY.
+`pingdotgg/t3code` — один локальный сервер на ноутбуке и несколько клиентов к
+нему: десктопное приложение (Electron), веб-клиент и мобильные приложения
+iOS/Android. T3 Code не запускает «своих» агентов, а подхватывает уже
+установленные и авторизованные CLI — Claude Code, Codex, Cursor, Grok Build,
+opencode и Google Antigravity: показывает сессии, статус, диффы и позволяет
+выдавать задачи из одного окна (в том числе с телефона).
 
-**pitwall** подключается вручную: `pitwall hooks install` кладёт
-`plugins/pitwall.js` и `plugins/pitwall/tui.js`, а также хуки в
-`~/.claude/settings.json` и `~/.codex/hooks.json`. Роль этот шаг не выполняет,
-чтобы не менять конфиги других агентов без явного согласия.
+Ставится официальным `.deb` из GitHub-релиза (`T3-Code-{version}-amd64.deb`),
+приложение распаковывается в `/opt`, ярлык — `/usr/bin/t3code`:
 
-`rtk init -g --opencode` помимо плагина создаёт побочные файлы для Claude Code
-(`~/.claude/CLAUDE.md`, `~/.claude/RTK.md`) и пустой шаблон
-`~/.config/rtk/filters.toml` — opencode-плагину они не нужны, поэтому роль
-удаляет их отдельными задачами.
+```bash
+t3code --version
+```
+
+- **Идемпотентность:** если `/usr/bin/t3code` уже есть, роль ничего не
+  скачивает. Обновить — запустить установку вручную (`sudo apt install
+  ./T3-Code-*.deb` из свежего релиза) или удалить приложение и прогнать плейбук.
+- **Зависимости** (libgtk-3, libnss3, libasound2t64, libsecret-1-0 и т. п.)
+  подтягиваются из репозитория Ubuntu: пакет ставится модулем `apt`, а не
+  `dpkg`.
+- **CLI `t3`** (headless-сервер, `t3 service install` в фон, `t3 pair` для
+  телефона, `t3 update`) в `.deb` не входит. Он нужен, когда T3 Code работает
+  без десктопного приложения — тогда ставится официальным скриптом:
+  `curl -fsSL https://t3.codes/install.sh | sh` (кладёт в `~/.t3`, симлинк —
+  в `~/.local/bin`). Плейбук его не ставит: на ноутбуке хватает приложения.
+- **Данные и проекты** T3 Code хранит у себя (`~/.t3` у CLI, каталог приложения
+  у `.deb`); удаление пакета их не трогает.
+
+### Caprock — наблюдение за сессиями агентов
+
+`dspv/caprock` — десктопное приложение и локальный демон для наблюдения за
+coding-агентами: Claude Code, Codex, OpenCode 1/2, Gemini CLI, Hermes Agent и
+DeepSeek Harness. Показывает сессии в вкладках и сплитах, кто ждёт ответа, что
+стоит следующий вызов при текущем контексте, стоимость каждого PR и сессии по
+ценам API, лимиты плана (5-часовое и недельное окно), историю после очистки
+транскриптов и MCP-сервер `caprock mcp` для агентов. Данные — SQLite на диске,
+сервер слушает только loopback, аккаунта и телеметрии нет.
+
+Ставится официальным `.deb` из GitHub-релиза (`Caprock-Linux.deb`, постоянное
+имя ассета): `/usr/bin/caprock` (демон и CLI), `/usr/bin/caprock-app` (GUI),
+`/usr/bin/caprock-pty-host`, ярлык в меню приложений. Зависимости
+(libwebkit2gtk-4.1-0, libgtk-3-0, libayatana-appindicator3-1) подтягивает apt.
+
+```bash
+caprock --version
+caprock up        # демон и дашборд на http://127.0.0.1:22776
+caprock status    # демон, хуки и приём истории
+```
+
+- **Хуки Claude Code.** `caprock up` предлагает прописать хук и status line в
+  `~/.claude/settings.json` (с бэкапом файла). Плейбук этого не делает:
+  согласие остаётся за пользователем, а история читается из транскриптов и без
+  хука.
+- **Автозапуск.** `caprock service install` создаёт пользовательский
+  systemd-юнит. Плейбук его не включает: приложение запускается из меню или
+  командой `caprock up`.
+- **Выключить установку:** `caprock_install: false` в
+  `roles/ide/defaults/main.yml`.
+- **Идемпотентность:** есть `/usr/bin/caprock` — роль ничего не качает.
+  Обновить — удалить пакет и прогнать плейбук.
+
+### Orca — IDE для параллельной работы агентов
+
+`stablyai/orca` — десктопное приложение к флоту coding-агентов: рабочие
+пространства под воркеров, координатор, который раздаёт задачи, чат и обычный
+терминал в одном окне (разговор переезжает из чата в CLI без потери
+контекста), удалённые машины, мобильный клиент и боты из Slack, Linear и
+GitHub. Своих агентов Orca не запускает: работает с локально установленными и
+авторизованными Claude Code или Codex на вашей подписке.
+
+Ставится официальным `.deb` из GitHub-релиза
+(`orca-ide_{version}_amd64.deb`, пакет `orca-ide`) ролью `github_deb`:
+приложение распаковывается в `/opt/Orca`, ярлык — `orca-ide.desktop`.
+
+```bash
+dpkg-query -W -f='${Version}\n' orca-ide
+/opt/Orca/orca-ide
+```
+
+- **Размер:** `.deb` ~213 МБ, установка ~700 МБ. Зависимости (GTK, NSS,
+  libsecret, `xdotool`, `xclip`, `xvfb` и т. п.) подтягивает apt.
+- **Обновление:** версия из `releases/latest` сравнивается с установленной в
+  `dpkg`, поэтому повторный прогон плейбука подтягивает новый релиз (как у
+  остальных `.deb` из GitHub-релизов).
+- **Установка стоит вне `PATH`:** ярлык в меню приложений есть, а команды в
+  `/usr/local/bin` пакет не создаёт — запуск из терминала это
+  `/opt/Orca/orca-ide`.
+- **Выключить установку:** `orca_install: false` в
+  `roles/ide/defaults/main.yml`.
+
+### OpenIDEA — IDE в стиле IntelliJ IDEA на Rust
+
+`l0ng-ai/openidea` — нативная IDE на Rust/Tauri, которая переносит привычный
+по IntelliJ IDEA рабочий процесс в приложение без JVM: раскладка клавиш, tool
+windows, поиск по всему проекту, редактор с code insight, отладчик по DAP,
+Git, терминал, клиенты баз данных и HTTP. Языки подключаются через LSP — в
+описании проекта их больше 60. Плагины — WebAssembly-компоненты, ставятся из
+Settings › Plugins.
+
+Ставится официальным `.deb` из GitHub-релиза
+(`OpenIDEA_{version}_amd64.deb`) ролью `github_deb`. Имя пакета в dpkg —
+`open-idea`, оно не совпадает с именем приложения, поэтому версия для
+сравнения берётся по нему. Пакет кладёт `/usr/bin/openidea`, приложение — в
+`/usr/lib/OpenIDEA`, ярлык — `/usr/share/applications/OpenIDEA.desktop`,
+иконки — в `hicolor`.
+
+```bash
+openidea --version
+dpkg-query -W -f='${Version}\n' open-idea
+```
+
+- **Размер:** `.deb` ~90 МБ, бинарник после установки ~300 МБ. Зависимости
+  (libwebkit2gtk-4.1-0, libgtk-3-0) подтягивает apt.
+- **Обновление:** версия из `releases/latest` сравнивается с установленной в
+  `dpkg`, поэтому повторный прогон плейбука подтягивает новый релиз (как у
+  остальных `.deb` из GitHub-релизов).
+- **Выключить установку:** `openidea_install: false` в
+  `roles/ide/defaults/main.yml`.
+
+### RSCode — Visual Studio Code на Rust
+
+`rokartur/rscode` — порт Visual Studio Code на Rust/GPUI без Electron: тот же
+редактор, workbench и расширения VS Code (галерея Open VSX), настройки и
+сочетания клавиш VS Code. AI-функции, сервисы Microsoft, телеметрия, remote и
+туннели намеренно не портированы.
+
+Ставится официальным `.deb` из GitHub-релиза
+(`RSCode-{version}-linux-x64.deb`, пакет `rscode`) ролью `github_deb`:
+приложение в `/usr/share/rscode`, бинарник `/usr/bin/rscode`, ярлык
+`com.rokartur.rscode.desktop`. В релизе есть и arm64-ассет, но в роли берётся
+x64, как у остальных `.deb` из GitHub-релизов.
+
+```bash
+dpkg-query -W -f='${Version}\n' rscode
+```
+
+- **Данные:** `~/.rscode` (настройки, расширения, история).
+- **Обновление:** версия из `releases/latest` сравнивается с установленной в
+  `dpkg`, поэтому повторный прогон плейбука подтягивает новый релиз.
+- **Выключить установку:** `rscode_install: false` в
+  `roles/ide/defaults/main.yml`.
 
 ---
 

@@ -79,6 +79,10 @@ toolbox_domains:
     title: AI-агенты
     description: opencode, MCP, память агентов, песочницы, защита от опасных команд
     agent: true
+  - id: browser
+    title: Браузер и веб
+    description: браузеры, браузерная автоматизация, скрейпинг и MCP-серверы браузера
+    agent: true
   - id: docs-work
     title: Документы и трекеры
     description: Markdown, PDF/Office, Jira и Confluence
@@ -100,6 +104,7 @@ toolbox_role_domains:
   atlassian: docs-work
   audio: gui-desktop
   base: base
+  browser: browser
   cargo_apps: build
   clickhouse: databases
   craft: gui-desktop
@@ -111,6 +116,7 @@ toolbox_role_domains:
   guardrails: ai-agents
   hardware: gui-desktop
   iac: iac-cloud
+  ide: gui-desktop
   kubernetes: kubernetes
   markdown: docs-work
   monitoring: observability
@@ -315,12 +321,8 @@ toolbox_overrides:
   terrascan: {domain: security}
   sqlite3: {domain: databases}
 
-  # AI-инструменты с графическим интерфейсом: агенту недоступны
-  caprock: {domain: gui-desktop, agent: false}
-  t3 code: {domain: gui-desktop, agent: false}
-  orca: {domain: gui-desktop, agent: false}
+  # GUI-инструменты, которым нужен домен gui-desktop вне роли ide
   textfold: {domain: gui-desktop, agent: false}
-  rscode: {domain: gui-desktop, agent: false}
 
   # Claude-BugHunter — навыки bug bounty в ~/.agents/skills плюс CLI cbh
   # (PyPI, pipx): recon, surface, classify, triage, report

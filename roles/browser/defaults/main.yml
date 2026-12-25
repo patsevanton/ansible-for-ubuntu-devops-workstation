@@ -1,0 +1,141 @@
+---
+# ============================================================================
+# Роль browser: браузеры, браузерная автоматизация и веб-скрейпинг.
+#
+# Google Chrome — официальный .deb-браузер для stealth-browser-mcp и
+#             браузерных фетчеров Playwright/Scrapling.
+# stealth-browser-mcp — MCP-сервер браузера для AI-клиентов (pipx).
+# Playwright — браузерная автоматизация (отдельный pipx, системный Chrome).
+# Scrapling — веб-скрейпинг: HTTP-фетчинг, парсинг, пауки, CLI и MCP.
+# moli    — headless-браузер для агентов на Rust: Markdown, semantic tree,
+#           PNG/PDF, CDP и WebDriver Classic/BiDi.
+# obscura — headless-браузер на Rust: рендеринг, CDP, CLI и MCP.
+#
+# moli и obscura ставятся в {{ bin_dir }} через роль binaries (версия —
+# актуальная на момент запуска, без GitHub API — через редирект
+# releases/latest), playwright, scrapling и stealth-browser-mcp — pipx-пакетами
+# в ~/.local/bin (каждый в своём venv), Google Chrome — официальным .deb.
+#
+# Playwright и Scrapling работают с системным Google Chrome: браузерные сборки
+# не скачиваются, `playwright install` и `scrapling install` не запускаются.
+# SCRAPLING_EXECUTABLE_PATH экспортируется в devops-shell.sh ролью shell.
+# ============================================================================
+browser_binaries:
+  # moli — headless-браузер для агентов на Rust: fetch страницы в Markdown,
+  # semantic tree, PNG или PDF, работа через CDP и WebDriver Classic/BiDi,
+  # режим сервера для автоматизации. Дополняет stealth-browser-mcp (обёртка
+  # над Chrome): moli не требует отдельного Chromium и отдаёт структуру
+  # страницы без скриншота. Релиз — moli-x86_64-unknown-linux-gnu.tar.gz,
+  # бинарник в каталоге moli-v{version}-x86_64-unknown-linux-gnu.
+  - name: moli
+    source: github
+    repo: lexmount/moli
+    url: "https://github.com/lexmount/moli/releases/download/{tag}/moli-x86_64-unknown-linux-gnu.tar.gz"
+    archive: tar
+    member: moli-v{version}-x86_64-unknown-linux-gnu/moli
+  # obscura — headless-браузер на Rust с движком рендеринга без Chromium:
+  # навигация, JS через V8, CSS/скриншоты/PDF, CDP для Puppeteer/Playwright,
+  # MCP-сервер и CLI (fetch/scrape/serve). Приватные и локальные адреса
+  # блокирует (SSRF), для локального стенда — --allow-private-network.
+  # Вариант -stealth даёт тот же рендеринг плюс антифингерпринт и блокировку
+  # трекеров и аналитики. В архиве два бинарника, поэтому members: obscura ставит
+  # оба за одно скачивание (obscura-worker нужен для scrape и serve --workers).
+  - name: obscura
+    source: github
+    repo: h4ckf0r0day/obscura
+    url: "https://github.com/h4ckf0r0day/obscura/releases/download/{tag}/obscura-x86_64-linux-stealth.tar.gz"
+    archive: tar
+    members:
+      - src: obscura
+        dest: obscura
+      - src: obscura-worker
+        dest: obscura-worker
+
+# --- Google Chrome: браузер для stealth-browser-mcp (deb) -------------------
+# В Ubuntu 26.04 Chromium ставится только снапом: chromium-browser —
+# переходник на snap, deb-пакета chromium в архиве нет. К тому же confinement
+# снапа ограничивает доступ к профилю и DevToolsActivePort, поэтому
+# CDP-подключение из nodriver там не гарантировано. Поэтому ставим Chrome
+# официальным .deb с dl.google.com.
+#
+# Пакет сам подключает свой apt-репозиторий (google-chrome.sources + ключ
+# /usr/share/keyrings/google-chrome.gpg): обновления Chrome дальше приходят
+# обычным `apt upgrade`. Свои source-файлы плейбук не пишет — postinst Google
+# удаляет legacy google-chrome.list, а две записи одного источника
+# конфликтовали бы по Signed-By.
+#
+# .deb ~150 МБ; скачивается, только если /usr/bin/google-chrome ещё нет.
+# Идемпотентность: есть бинарник — роль ничего не качает.
+#
+# Бинарник /usr/bin/google-chrome: stealth-browser-mcp ищет его первым
+# (google-chrome, google-chrome-stable, chromium, …), поэтому
+# STEALTH_BROWSER_EXECUTABLE для него не нужен.
+#
+# Не нужен браузер — google_chrome_install: false.
+google_chrome_install: true
+google_chrome_bin: /usr/bin/google-chrome
+google_chrome_deb_url: https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+google_chrome_deb_dir: "{{ tmp_dir }}/google-chrome"
+
+# --- stealth-browser-mcp: MCP-сервер браузера (pipx) ------------------------
+# Браузерная автоматизация для AI-клиентов (opencode, Claude, Cursor):
+# навигация, извлечение DOM, перехват сети, CDP-команды. Работает через
+# nodriver — запускает настоящий Chrome/Chromium/Edge с профилем пользователя,
+# поэтому проходит часть анти-бот-проверок, где палится Playwright.
+#
+# PyPI-пакет называется browserstealthmcp: имя stealth-browser-mcp на PyPI
+# занято другим проектом и ставит не то. Шим в {{ pipx_bin_dir }} —
+# stealth-browser-mcp. Ставится через pipx (роль pipx_apps), sudo не нужен.
+# Идемпотентность: есть шим — не трогаем; обновление — -e app_update=true
+# (или `pipx upgrade browserstealthmcp`).
+#
+# Браузер ставит эта же роль (google_chrome_install выше); если нужен другой
+# Chromium (например, Yandex), он задаётся переменной окружения
+# STEALTH_BROWSER_EXECUTABLE в конфиге MCP-клиента:
+#   "env": {"STEALTH_BROWSER_EXECUTABLE": "/usr/bin/yandex-browser"}
+#
+# В конфиг opencode (~/.config/opencode/opencode.json) сервер прописывается
+# вручную, как kubernetes-mcp-server из роли kubernetes:
+#   "mcp": {
+#     "stealth-browser": {
+#       "type": "local",
+#       "command": ["{{ stealth_browser_mcp_bin }}"],
+#       "enabled": true
+#     }
+#   }
+#
+# Полный набор — 101 инструмент, флаг --minimal оставляет 21. HTTP-транспорт
+# без STEALTH_BROWSER_MCP_AUTH_TOKEN наружу не выставлять: сервер даёт доступ
+# к cookies, локальным файлам и CDP.
+stealth_browser_mcp_install: true
+stealth_browser_mcp_package: browserstealthmcp
+stealth_browser_mcp_bin: "{{ pipx_bin_dir }}/stealth-browser-mcp"
+
+# --- Playwright: браузерная автоматизация (pipx) ----------------------------
+# Отдельный venv и шим playwright в {{ pipx_bin_dir }} — не зависим от venv
+# Scrapling (у него playwright в зависимостях). Браузерные
+# сборки НЕ качаются: `playwright install` не запускается, работаем через
+# системный Google Chrome из этой же роли. Команды CLI принимают
+# --channel chrome, в коде — chromium.launch(channel="chrome").
+# Колесо playwright ~54 МБ; обновление — -e app_update=true
+# (или `pipx upgrade playwright`).
+playwright_install: true
+playwright_package: playwright
+
+# --- Scrapling: фреймворк веб-скрейпинга (pipx) -----------------------------
+# HTTP-фетчинг с браузерным TLS-отпечатком, парсинг CSS/XPath, пауки,
+# CLI (extract/shell) и MCP-сервер. extras=all (= ai,shell) тянет fetchers
+# (playwright, patchright, curl_cffi), IPython и mcp: ~144 МБ колёс.
+#
+# `scrapling install` не запускается: он качает Chromium для patchright
+# (~170 МБ) и системные зависимости. Вместо этого фетчеры работают с
+# системным Chrome через SCRAPLING_EXECUTABLE_PATH (экспортируется в
+# devops-shell.sh ролью shell). Без этой переменной браузерные фетчеры
+# ищут свою сборку и падают.
+#
+# MCP-сервер запускается `scrapling mcp` (stdio) или
+# `scrapling mcp --http --port 8000` (нужен токен). В конфиг opencode
+# прописывается вручную, как stealth-browser-mcp выше; переменную
+# SCRAPLING_EXECUTABLE_PATH нужно задать и в env MCP-клиента.
+scrapling_install: true
+scrapling_package: "scrapling[all]"
