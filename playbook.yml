@@ -673,6 +673,10 @@
           enabled: "{{ thinkrail_install | default(true) }}"
         - path: "{{ thinkrail_launcher }}"
           enabled: "{{ thinkrail_install | default(true) }}"
+        # EcoPaste — GUI-менеджер буфера обмена: --version открыл бы окно,
+        # проверяем симлинк, который кладёт .deb.
+        - path: /usr/bin/ecopaste
+          enabled: "{{ ecopaste_install | default(true) }}"
       loop_control:
         label: "{{ item.path }}"
       when: item.enabled | bool

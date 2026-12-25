@@ -932,3 +932,17 @@ mcommander_deb_packages:
 # точками (mcommander_6.1.0-1.ubuntu26.04.1_amd64.deb).
 mcommander_deb_suffix: "-1.ubuntu26.04.1_amd64.deb"
 mcommander_deb_dir: "{{ tmp_dir }}/mcommander"
+
+# --- EcoPaste: менеджер буфера обмена с историей ----------------------------
+# Кроссплатформенный менеджер буфера обмена с историей и поиском. Linux-сборка
+# появилась в v2.2.0: .deb называется ecopaste-<версия>-linux-x64.deb, ставит
+# /usr/bin/ecopaste (симлинк на /opt/ecopaste/EcoPaste), ярлык
+# com.ayangweb.eco-paste.desktop и иконки; зависимости (GTK4, X11) подтягивает
+# apt. Ставится и обновляется ролью github_deb: версия из releases/latest
+# сравнивается с установленной в dpkg. Не нужно — ecopaste_install: false.
+ecopaste_install: true
+shell_github_debs:
+  - pkg: ecopaste
+    repo: ayangweb/EcoPaste
+    asset: "ecopaste-{version}-linux-x64.deb"
+    install: "{{ ecopaste_install }}"

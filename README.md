@@ -662,6 +662,7 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [JetBrainsMono Nerd Font](https://github.com/ryanoasis/nerd-fonts) — шрифт с иконками для prompt и `eza --icons`.
 - [ghostty](https://github.com/ghostty-org/ghostty) — терминал на GTK4: окна, табы, сплиты.
 - [wl-clipboard](https://github.com/bugaevc/wl-clipboard) — `wl-copy`/`wl-paste` для Wayland: буфер обмена из пайплайна и обратно.
+- [EcoPaste](https://github.com/ayangweb/EcoPaste) — менеджер буфера обмена с историей и поиском.
 - [M-Commander](https://github.com/blue-panels/mcommander) — двухпанельный файловый менеджер.
 - [fontconfig](https://gitlab.freedesktop.org/fontconfig/fontconfig) — `fc-cache` для кэша шрифтов (Nerd Font).
 - [ffmpeg](https://github.com/FFmpeg/FFmpeg) — декодирование видео для `rga` (поиск по тексту внутри видео) и перекодирование медиа.
