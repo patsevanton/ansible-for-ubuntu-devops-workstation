@@ -137,3 +137,29 @@
     src: "{{ opencode_agents_md_src }}"
     dest: "{{ opencode_agents_md_file }}"
     mode: "0644"
+
+# --- Плагин redact ----------------------------------------------------------
+# Плагин из документации skyhook-io/redact: перехватывает tool.execute.after
+# и прогоняет через redact вывод команд и ответы MCP-инструментов до того,
+# как их увидит модель. Файлы (read/edit/write/apply_patch) не трогает.
+# Ставим только если бинарник redact установлен ролью secrets: без него
+# плагин скрывал бы каждый результат команды. Правки вносить в
+# roles/opencode/files/redact.js — плейбук перезаписывает файл в конфиге.
+- name: Проверить наличие redact
+  ansible.builtin.stat:
+    path: "{{ bin_dir }}/redact"
+  register: opencode_redact_stat
+
+- name: Создать каталог плагинов opencode
+  ansible.builtin.file:
+    path: "{{ opencode_redact_plugin_dir }}"
+    state: directory
+    mode: "0755"
+  when: opencode_redact_stat.stat.exists
+
+- name: Положить плагин redact для opencode
+  ansible.builtin.copy:
+    src: redact.js
+    dest: "{{ opencode_redact_plugin_dir }}/redact.js"
+    mode: "0644"
+  when: opencode_redact_stat.stat.exists
