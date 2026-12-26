@@ -13,6 +13,8 @@
 # ============================================================================
 # Каталог глобальной конфигурации opencode (AGENTS.md, plugins, skills).
 opencode_config_dir: "{{ home_dir }}/.config/opencode"
+# Каталог плагинов redact для opencode (файл redact.js из files/ роли).
+opencode_redact_plugin_dir: "{{ opencode_config_dir }}/plugins"
 # Глобальные инструкции: opencode подхватывает их во всех проектах,
 # проектный AGENTS.md их дополняет. Источник — files/AGENTS.md роли.
 opencode_agents_md_src: AGENTS.md

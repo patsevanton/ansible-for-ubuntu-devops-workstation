@@ -479,6 +479,7 @@ mode не пишется: `copy` в dry-run ничего не меняет.
 - [Vault](https://github.com/hashicorp/vault) — хранилище секретов с аудитом и политиками.
 - [gitleaks](https://github.com/gitleaks/gitleaks) — поиск секретов в git-истории и файлах.
 - [betterleaks](https://github.com/betterleaks/betterleaks) — сканер секретов от авторов gitleaks: приоритизация находок, проверка ключей и анализ прав учётной записи.
+- [redact](https://github.com/skyhook-io/redact) — маскирование паролей, API-ключей и токенов в логах, JSON и YAML Kubernetes перед выводом агенту; есть плагин для opencode.
 - [jwt-hack](https://github.com/hahwul/jwt-hack) — разбор и проверка JWT: decode/encode/verify, crack по словарю и брутфорсу, JWK-атака и `scan` слабого секрета.
 - [sops](https://github.com/getsops/sops) — шифрование секретов прямо в Git (KMS/age/PGP).
 - [grype](https://github.com/anchore/grype) — сканер уязвимостей образов и файловой системы.
