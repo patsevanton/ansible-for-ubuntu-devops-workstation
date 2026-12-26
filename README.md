@@ -667,6 +667,7 @@ dotenvx run -- npm start   # запускает команду с расшифр
 - [M-Commander](https://github.com/blue-panels/mcommander) — двухпанельный файловый менеджер.
 - [fontconfig](https://gitlab.freedesktop.org/fontconfig/fontconfig) — `fc-cache` для кэша шрифтов (Nerd Font).
 - [ffmpeg](https://github.com/FFmpeg/FFmpeg) — декодирование видео для `rga` (поиск по тексту внутри видео) и перекодирование медиа.
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp) — скачивание видео и аудио с YouTube и других сайтов (выбор формата, субтитры, плейлисты).
 - [moreutils](https://joeyh.name/code/moreutils/) — мелкие утилиты для пайплайнов: `sponge`, `ts`, `vidir`, `ifne`, `chronic`, `pee`.
 - [GNU parallel](https://www.gnu.org/software/parallel/) — параллельное выполнение команд вместо циклов и `xargs`.
 - [lnav](https://github.com/tstack/lnav) — просмотрщик логов с SQL-запросами, таймлайном и автодетектом формата.
