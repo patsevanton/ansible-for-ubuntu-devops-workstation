@@ -15,21 +15,26 @@ const clean = (text) => {
   return !run.error && run.status === 0 ? run.stdout : "[this result is hidden, as redact did not run]"
 }
 
-export const Redact = async () => ({
-  "tool.execute.after": async ({ tool, args }, result) => {
-    const path = savedIn(args, result)
-    if (path) {
-      result.output = note(path)
-      result.content = result.content && [{ type: "text", text: note(path) }]
-      return
-    }
-    if (files.includes(tool)) return
-    if (typeof result.output === "string") result.output = clean(result.output)
-    for (const part of result.content ?? []) {
-      if (typeof part.text === "string") part.text = clean(part.text)
-      for (const key of ["text", "uri"]) {
-        if (typeof part.resource?.[key] === "string") part.resource[key] = clean(part.resource[key])
+export default {
+  id: "redact",
+  async setup(ctx) {
+    await ctx.tool.hook("execute.after", async (event) => {
+      if (event.status !== "completed" || !event.result) return
+      const { tool, input, result } = event
+      const path = savedIn(input, result)
+      if (path) {
+        result.output = note(path)
+        result.content = result.content && [{ type: "text", text: note(path) }]
+        return
       }
-    }
+      if (files.includes(tool)) return
+      if (typeof result.output === "string") result.output = clean(result.output)
+      for (const part of result.content ?? []) {
+        if (typeof part.text === "string") part.text = clean(part.text)
+        for (const key of ["text", "uri"]) {
+          if (typeof part.resource?.[key] === "string") part.resource[key] = clean(part.resource[key])
+        }
+      }
+    })
   },
-})
+}
