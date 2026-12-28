@@ -343,6 +343,17 @@ iac_binaries:
     url: "https://github.com/fujiwara/tfstate-lookup/releases/download/{tag}/tfstate-lookup_{version}_linux_amd64.tar.gz"
     archive: tar
     member: tfstate-lookup
+  # tfplugindocs — генерация документации Terraform-провайдеров: читает
+  # схему провайдера и по шаблонам создаёт docs/index.md, docs/resources/*
+  # и docs/data-sources/*. Дополняет terraform-docs: тот документирует
+  # модули, tfplugindocs — провайдеры. Релиз — tfplugindocs_{version}_linux_amd64.zip,
+  # бинарник tfplugindocs в корне архива.
+  - name: tfplugindocs
+    source: github
+    repo: hashicorp/terraform-plugin-docs
+    url: "https://github.com/hashicorp/terraform-plugin-docs/releases/download/{tag}/tfplugindocs_{version}_linux_amd64.zip"
+    archive: zip
+    member: tfplugindocs
 
 # --- RackPeek: инвентаризация инфраструктуры (одиночный бинарник) -----------
 # RackPeek документирует железо, сервисы и связи хоумлаба и отдаёт это в

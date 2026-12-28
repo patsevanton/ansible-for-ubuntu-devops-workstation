@@ -391,6 +391,7 @@ mode не пишется: `copy` в dry-run ничего не меняет.
 - [yc](https://cloud.yandex.ru/docs/cli/) — Yandex Cloud CLI: compute, VPC, managed-сервисы, Kubernetes, IAM и S3.
 - [tflint](https://github.com/terraform-linters/tflint) — линтер Terraform/OpenTofu.
 - [terraform-docs](https://github.com/terraform-docs/terraform-docs) — документация модулей из HCL.
+- [tfplugindocs](https://github.com/hashicorp/terraform-plugin-docs) — документация Terraform-провайдеров из схемы.
 - [hcledit](https://github.com/minamijoyo/hcledit) — правка HCL по AST: `attribute set`, `block append`/`rm` и выбор по адресу вместо sed и ручного форматирования; дополняет `tfupdate` и `tfsort`.
 - [pipeform](https://github.com/magodo/pipeform) — TUI прогресса `terraform plan/apply` вместо потока лога.
 - [terraform-inventory](https://github.com/adammck/terraform-inventory) — inventory для Ansible из `terraform.tfstate`: хосты по именам ресурсов и группам тегов, поддерживает Yandex.Cloud.

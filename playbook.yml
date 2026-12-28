@@ -129,6 +129,7 @@
         - "{{ bin_dir }}/tflint --version"
         - "{{ bin_dir }}/hcledit version"
         - "{{ bin_dir }}/terraform-docs --version"
+        - "{{ bin_dir }}/tfplugindocs --version"
         - "{{ bin_dir }}/packer version"
         - "{{ bin_dir }}/driftctl version"
         - "{{ bin_dir }}/driftive --version"
