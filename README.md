@@ -835,7 +835,6 @@ dotenvx run -- npm start   # запускает команду с расшифр
 
 ### ide
 
-- [ThinkRail](https://github.com/JetBrains/thinkrail) — GUI-IDE от JetBrains на движке pi: агентские сессии, диффы, терминал, MCP и skills в одном окне.
 - [Orca](https://github.com/stablyai/orca) — IDE для параллельной работы агентов: рабочие пространства воркеров, координатор, чат и терминал, удалённые машины и мобильный клиент.
 - [OpenIDEA](https://github.com/l0ng-ai/openidea) — IDE в стиле IntelliJ IDEA на Rust: раскладка клавиш и tool windows, поиск по всему проекту, отладчик, Git, терминал, клиенты БД и HTTP для 60+ языков.
 - [RSCode](https://github.com/rokartur/rscode) — Visual Studio Code, переписанный на Rust без Electron: настройки, сочетания клавиш и расширения VS Code.
@@ -2934,32 +2933,13 @@ stealth-browser-mcp --minimal   # 21 инструмент вместо 101
 
 ---
 
-## ThinkRail, Orca, OpenIDEA, RSCode, T3 Code и Caprock — GUI-IDE и приложения для coding-агентов
+## Orca, OpenIDEA, RSCode, T3 Code и Caprock — GUI-IDE и приложения для coding-агентов
 
 Роль `ide` ставит GUI-IDE, редакторы и приложения для работы с
-coding-агентами: ThinkRail, Orca, OpenIDEA, RSCode, T3 Code и Caprock.
+coding-агентами: Orca, OpenIDEA, RSCode, T3 Code и Caprock.
 Orca, OpenIDEA и RSCode ставятся официальными `.deb` через роль `github_deb`,
-T3 Code и Caprock — своими задачами роли `ide`, ThinkRail — self-extractor'ом
-в `~/.local/share/ai.thinkrail.app` (обёртка `thinkrail-desktop` — в
-`~/.local/bin`). Флаги установки у всех прежние (`*_install`) и по умолчанию
-включены.
-
-- **ThinkRail** (`JetBrains/thinkrail`) — GUI-IDE на собственном движке `pi`
-  (не оболочка над opencode): агентские сессии, диффы, терминал, MCP и skills
-  в одном окне. Ставится self-extractor'ом из релиза
-  `thinkrail-desktop-linux-{x64,arm64}.tar.gz`: приложение — в
-  `~/.local/share/ai.thinkrail.app`, ярлык — в `~/.local/share/applications`,
-  запуск из терминала — через обёртку `~/.local/bin/thinkrail-desktop`.
-  Зависимости (WebKitGTK 4.1, Ayatana AppIndicator 3, librsvg 2, libnotify)
-  роль ставит через apt; GTK 3 приходит транзитивно.
-  Телеметрия выключена на всех путях запуска: `THINKRAIL_NO_ANALYTICS=1`,
-  `PI_TELEMETRY=0` и `THINKRAIL_POSTHOG_HOST=http://127.0.0.1:9` (базовый
-  канал PostHog шлёт `app_started` даже без согласия, поэтому SDK уведён на
-  локальный discard-порт), плюс `enableAnalytics` и
-  `enableInstallTelemetry: false` в `~/.pi/agent/settings.json`, если файла
-  ещё нет. Идемпотентность — по наличию `stable/app/bin/launcher`;
-  переустановка (`-e app_update=true`) сохраняет `~/.thinkrail` и
-  `preferences.json`.
+T3 Code и Caprock — своими задачами роли `ide`. Флаги установки у всех прежние
+(`*_install`) и по умолчанию включены.
 
 ### T3 Code — графический пульт к агентам
 

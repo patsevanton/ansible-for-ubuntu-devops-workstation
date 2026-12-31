@@ -1,8 +1,7 @@
 ---
 # ============================================================================
-# Роль ide: GUI-IDE, редакторы и приложения для coding-агентов — T3 Code,
-# Caprock, ThinkRail, Orca, OpenIDEA и RSCode. Ставит .deb-приложения и
-# self-extractor ThinkRail.
+# Роль ide: GUI-IDE, редакторы и приложения для работы с coding-агентами —
+# T3 Code, Caprock, Orca, OpenIDEA и RSCode. Ставит .deb-приложения.
 # ============================================================================
 
 - name: Установить T3 Code (десктопный пульт к агентам, .deb)
@@ -14,11 +13,6 @@
   ansible.builtin.include_tasks:
     file: caprock.yml
   when: caprock_install
-
-- name: Установить ThinkRail (GUI-IDE на движке pi, телеметрия выключена)
-  ansible.builtin.include_tasks:
-    file: thinkrail.yml
-  when: thinkrail_install | bool
 
 # Orca, OpenIDEA и RSCode — десктопные приложения из GitHub-релизов. Ставятся
 # и обновляются ролью github_deb: версия из releases/latest сравнивается с
