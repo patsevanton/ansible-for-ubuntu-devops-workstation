@@ -208,6 +208,9 @@ bifrost_models:
   gemini-4-hydrogen:
     polza: google/gemini-4-hydrogen
     aitunnel: gemini-4-hydrogen
+  glm-5.4:
+    polza: z-ai/glm-5.4
+    aitunnel: glm-5.4
 
 bifrost_polza_aliases: >-
   {{ dict(bifrost_models.keys() | list

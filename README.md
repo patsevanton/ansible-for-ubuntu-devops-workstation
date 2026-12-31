@@ -1424,7 +1424,8 @@ $EDITOR vars/secrets.yml   # polza_api_key, aitunnel_api_key
       "minimax-m4": { "name": "minimax-m4" },
       "ergo-1.0": { "name": "ergo-1.0" },
       "gemini-helium": { "name": "gemini-helium" },
-      "gemini-4-hydrogen": { "name": "gemini-4-hydrogen" }
+      "gemini-4-hydrogen": { "name": "gemini-4-hydrogen" },
+      "glm-5.4": { "name": "glm-5.4" }
     }
   }
 }
