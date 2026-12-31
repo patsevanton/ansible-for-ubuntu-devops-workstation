@@ -76,7 +76,7 @@
     - role: browser
       tags: [browser]
     # ide — GUI-IDE, редакторы и приложения для работы с coding-агентами
-    # (ThinkRail, Orca, OpenIDEA, RSCode, T3 Code, Caprock).
+    # (Orca, OpenIDEA, RSCode, T3 Code, Caprock).
     - role: ide
       tags: [ide]
     - role: skills
@@ -678,12 +678,6 @@
         # RSCode — GUI-редактор: чтобы не запускать окно, проверяем файл.
         - path: /usr/bin/rscode
           enabled: "{{ rscode_install | default(true) }}"
-        # ThinkRail — GUI, --version открыл бы окно: проверяем обёртку и
-        # распакованное приложение.
-        - path: "{{ thinkrail_desktop_bin }}"
-          enabled: "{{ thinkrail_install | default(true) }}"
-        - path: "{{ thinkrail_launcher }}"
-          enabled: "{{ thinkrail_install | default(true) }}"
         # EcoPaste — GUI-менеджер буфера обмена: --version открыл бы окно,
         # проверяем симлинк, который кладёт .deb.
         - path: /usr/bin/ecopaste
@@ -775,6 +769,63 @@
         - "{{ home_dir }}/.config/opencode/herdr-opencode"
       loop_control:
         label: "{{ item }}"
+
+    # --- Удаление ThinkRail --------------------------------------------------
+    # ThinkRail убран из плейбука. Снимаем приложение, обёртку, ярлык,
+    # окружение телеметрии, данные ~/.thinkrail и временные файлы, чтобы
+    # установка не оставалась на машине после прошлых прогонов.
+    - name: Проверить ярлык ThinkRail перед удалением
+      ansible.builtin.stat:
+        path: "{{ home_dir }}/.local/share/applications/ThinkRail.desktop"
+      register: thinkrail_desktop_stat
+
+    - name: Удалить файлы и данные ThinkRail
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "{{ home_dir }}/.local/share/ai.thinkrail.app"
+        - "{{ pipx_bin_dir }}/thinkrail-desktop"
+        - "{{ home_dir }}/.local/share/applications/ThinkRail.desktop"
+        - "{{ home_dir }}/.config/environment.d/thinkrail-telemetry.conf"
+        - "{{ home_dir }}/.thinkrail"
+      loop_control:
+        label: "{{ item }}"
+
+    # settings.json движка pi создаёт задача ThinkRail с двумя флагами
+    # телеметрии. Если пользователь его дописал, файл не трогаем.
+    - name: Проверить настройки pi-агента перед удалением ThinkRail
+      ansible.builtin.stat:
+        path: "{{ home_dir }}/.pi/agent/settings.json"
+      register: thinkrail_pi_settings_stat
+
+    - name: Прочитать настройки pi-агента перед удалением ThinkRail
+      ansible.builtin.slurp:
+        src: "{{ home_dir }}/.pi/agent/settings.json"
+      register: thinkrail_pi_settings
+      when: thinkrail_pi_settings_stat.stat.exists
+
+    - name: Удалить настройки pi-агента, созданные ThinkRail
+      ansible.builtin.file:
+        path: "{{ home_dir }}/.pi/agent/settings.json"
+        state: absent
+      when:
+        - thinkrail_pi_settings_stat.stat.exists
+        - (thinkrail_pi_settings.content | b64decode | from_json) ==
+          {'enableAnalytics': false, 'enableInstallTelemetry': false}
+
+    - name: Удалить временные файлы ThinkRail
+      become: true
+      ansible.builtin.file:
+        path: "{{ tmp_dir }}/thinkrail"
+        state: absent
+
+    - name: Обновить базу ярлыков после удаления ThinkRail
+      ansible.builtin.command:
+        cmd: update-desktop-database -q {{ home_dir }}/.local/share/applications
+      when: thinkrail_desktop_stat.stat.exists
+      changed_when: false
+      failed_when: false
 
     # --- Удаление утилит, от которых отказались -----------------------------
     # Причина отказов — в not-install.md: VictoriaMetrics (кроме

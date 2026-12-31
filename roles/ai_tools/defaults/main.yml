@@ -20,8 +20,8 @@
 #
 # Браузеры, браузерная автоматизация и веб-скрейпинг (Google Chrome,
 # stealth-browser-mcp, Playwright, Scrapling, moli, obscura) — в роли browser.
-# GUI-IDE, редакторы и приложения для работы с coding-агентами (ThinkRail,
-# OpenIDEA, RSCode, T3 Code, Caprock, Orca) — в роли ide.
+# GUI-IDE, редакторы и приложения для работы с coding-агентами (OpenIDEA,
+# RSCode, T3 Code, Caprock, Orca) — в роли ide.
 #
 # rtk, abtop, ocr и kaeru-mcp ставятся в {{ bin_dir }} через роль binaries
 # (версия — актуальная на момент запуска, без GitHub API — через редирект
