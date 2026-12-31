@@ -811,8 +811,8 @@
         state: absent
       when:
         - thinkrail_pi_settings_stat.stat.exists
-        - (thinkrail_pi_settings.content | b64decode | from_json) ==
-          {'enableAnalytics': false, 'enableInstallTelemetry': false}
+        - "(thinkrail_pi_settings.content | b64decode | from_json) ==
+          {'enableAnalytics': false, 'enableInstallTelemetry': false}"
 
     - name: Удалить временные файлы ThinkRail
       become: true
