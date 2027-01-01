@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   lint:
-    name: ansible-lint и синтаксис
+    name: ansible-lint, ruff, actionlint и синтаксис
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -22,10 +22,17 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
       - name: Установить линтеры
         run: |
           python -m pip install --upgrade pip
-          pip install ansible-core ansible-lint yamllint
+          pip install ansible-core ansible-lint yamllint ruff
+          go install github.com/rhysd/actionlint/cmd/actionlint@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Проверить синтаксис playbook.yml
         run: ansible-playbook --syntax-check playbook.yml
@@ -38,3 +45,9 @@ jobs:
 
       - name: yamllint
         run: yamllint -c .yamllint .
+
+      - name: ruff
+        run: ruff check .
+
+      - name: actionlint
+        run: actionlint

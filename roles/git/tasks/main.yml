@@ -14,3 +14,20 @@
     name: pipx_apps
   vars:
     pipx_apps: "{{ git_pipx_apps }}"
+
+# Хук pre-commit в самом репозитории плейбука: чтобы не запускать
+# `pre-commit install` руками. Если хук уже есть (например, от prek или
+# установлен вручную), не перезаписываем; в check mode установку пропускаем.
+- name: Проверить наличие git-хука pre-commit в репозитории плейбука
+  ansible.builtin.stat:
+    path: "{{ git_repo_dir }}/.git/hooks/pre-commit"
+  register: git_precommit_hook
+
+- name: Установить git-хук pre-commit в репозитории плейбука
+  ansible.builtin.command:
+    cmd: "{{ bin_dir }}/pre-commit install"
+    chdir: "{{ git_repo_dir }}"
+  when:
+    - not git_precommit_hook.stat.exists
+    - not ansible_check_mode
+  changed_when: true

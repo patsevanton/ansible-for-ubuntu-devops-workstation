@@ -22,6 +22,11 @@ terragrunt. Поэтому план — три слоя разной степе�
 | **inframap** `v0.8.0` | `iac`, бинарник | tfstate или HCL → DOT; выбрасывает служебные узлы Terraform |
 | **rover** | `iac`, бинарник | plan JSON → интерактивная схема в браузере или standalone HTML |
 
+Системные зависимости для рендера и экспорта SVG (`librsvg2-bin`,
+`python3-gi`, `python3-cairo`, `python3-gi-cairo`, `gir1.2-rsvg-2.0`,
+`nodejs`) и Agent Skills `svg-diagram` и `clean-diagrams` в
+`~/.agents/skills` ставит роль `diagrams`.
+
 Плюс встроенное, что ставить не надо:
 
 - `terraform graph` — граф зависимостей юнита (сырой, со служебными узлами);

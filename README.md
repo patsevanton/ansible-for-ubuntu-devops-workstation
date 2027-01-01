@@ -474,6 +474,19 @@ mode не пишется: `copy` в dry-run ничего не меняет.
 - [Lima](https://github.com/lima-vm/lima) — Linux-VM поверх Linux (`limactl`, `lima`): containerd, Docker и k3s внутри.
 - [py-spy](https://github.com/benfred/py-spy) — сэмплирующий профилировщик Python: `top` по живому PID, `dump` стеков, `record` в flamegraph, без правок кода.
 
+### diagrams
+
+Роль `diagrams` не ставит CLI-инструменты схем (они остаются в `iac` и
+`kubernetes`), а добавляет системные зависимости для рендера и экспорта SVG
+(`librsvg2-bin`, `python3-gi`, `python3-cairo`, `python3-gi-cairo`,
+`gir1.2-rsvg-2.0`, `nodejs`) и Agent Skills `svg-diagram` и `clean-diagrams`
+в `~/.agents/skills`. Исходники skills клонируются в
+`~/.local/share/diagrams-skills` только при отсутствии каталога; обновление —
+удалить каталог источника и повторить запуск роли. Скрипты `svg-diagram`
+кладутся рядом с `SKILL.md` в `scripts/`, `clean-diagrams` — целиком вместе
+с `scripts/`, `templates/` и `references/`. В каталог CLI-утилит Agent Skills
+не входят.
+
 ### secrets
 
 - [direnv](https://github.com/direnv/direnv) — переменные окружения по каталогам.
@@ -933,14 +946,18 @@ ansible-lint.
 
 - **lint** — `ansible-playbook --syntax-check playbook.yml`,
   `ansible-playbook --list-tasks` (роли и теги должны разбираться),
-  `ansible-lint` и `yamllint`.
+  `ansible-lint`, `yamllint`, `ruff check` и `actionlint`.
 
 Полный плейбук в CI не запускается: он ставит GUI-приложения и systemd-юниты,
 которым нужен настоящий ноутбук.
 
-Те же проверки локально запускает `.pre-commit-config.yaml`. Хуки локальные
-(`language: system`), потому что `ansible-lint`, `yamllint` и `ansible-core`
-уже ставит роль `base` — версии не дублируются в pre-commit:
+Те же проверки локально (кроме `--list-tasks`) запускает
+`.pre-commit-config.yaml`: `ansible-lint`, `ansible-playbook --syntax-check`,
+`yamllint`, `ruff` и `actionlint`. Хуки локальные (`language: system`),
+потому что `ansible-lint`, `yamllint`, `ansible-core` и `ruff` уже ставит
+роль `base`, а `actionlint` — роль `git`; версии не дублируются в pre-commit.
+Роль `git` сама выполняет `pre-commit install` в репозитории плейбука, если
+`.git/hooks/pre-commit` ещё нет (в `--check` установка пропускается):
 
 ```bash
 pre-commit install

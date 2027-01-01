@@ -51,6 +51,12 @@
       tags: [clickhouse]
     - role: runtimes
       tags: [runtimes]
+    # diagrams идёт после runtimes: ставит Node.js-зависимые скрипты
+    # clean-diagrams и Agent Skills svg-diagram/clean-diagrams. Инструменты
+    # схем (d2, graphviz, KubeDiagrams, inframap, rover) остаются в iac и
+    # kubernetes.
+    - role: diagrams
+      tags: [diagrams]
     - role: secrets
       tags: [secrets]
     # dast идёт после docker: ZAP ставится официальным Docker-образом,
@@ -582,6 +588,10 @@
         - "{{ bin_dir }}/katana -version"
         # fq — разбор бинарных форматов (ELF, ZIP, pcap, protobuf).
         - "{{ bin_dir }}/fq --version"
+        # diagrams: зависимости рендера/экспорта SVG и Node-скриптов skills.
+        - "rsvg-convert --version"
+        - "python3 -c \"import gi, cairo; print('ok')\""
+        - "node --version"
       loop_control:
         label: "{{ item }}"
 
@@ -651,6 +661,14 @@
         - "{{ bin_dir }}/tfstate-lookup"
         # У BCC-скриптов нет --version: проверяем один из пакета bpfcc-tools.
         - /usr/sbin/execsnoop-bpfcc
+        # Agent Skills svg-diagram и clean-diagrams (роль diagrams).
+        - "{{ home_dir }}/.agents/skills/svg-diagram/SKILL.md"
+        - "{{ home_dir }}/.agents/skills/svg-diagram/scripts/validate_svg.py"
+        - "{{ home_dir }}/.agents/skills/svg-diagram/scripts/render_svg.py"
+        - "{{ home_dir }}/.agents/skills/clean-diagrams/SKILL.md"
+        - "{{ home_dir }}/.agents/skills/clean-diagrams/scripts/check.mjs"
+        - "{{ home_dir }}/.agents/skills/clean-diagrams/templates/flow.svg"
+        - "{{ home_dir }}/.agents/skills/clean-diagrams/references/style.md"
       loop_control:
         label: "{{ item }}"
 

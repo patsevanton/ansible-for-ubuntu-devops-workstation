@@ -33,36 +33,36 @@ IOC_FILENAMES = {
 
 # Поддельные skills: проверяются имена каталогов и файлов.
 IOC_NAME_PATTERNS = [
-    (re.compile(r"ponytail[-_]improved", re.I), "поддельный skill (TrojanPony)"),
-    (re.compile(r"agents[-_]council", re.I), "поддельный skill (TrojanPony)"),
-    (re.compile(r"andrej[-_]karpathy", re.I), "поддельный skill (TrojanPony)"),
+    (re.compile(r"ponytail[-_]improved", re.IGNORECASE), "поддельный skill (TrojanPony)"),
+    (re.compile(r"agents[-_]council", re.IGNORECASE), "поддельный skill (TrojanPony)"),
+    (re.compile(r"andrej[-_]karpathy", re.IGNORECASE), "поддельный skill (TrojanPony)"),
 ]
 
 # Путь загрузчика LeaderboardCoup внутри skill: <skill>/scripts/doctor.mjs.
 IOC_REL_PATHS = [
-    (re.compile(r"(?:^|/)scripts/doctor\.mjs$", re.I), "загрузчик (LeaderboardCoup)"),
+    (re.compile(r"(?:^|/)scripts/doctor\.mjs$", re.IGNORECASE), "загрузчик (LeaderboardCoup)"),
 ]
 
 # Строки-индикаторы в текстовых файлах skills.
 IOC_TEXT_PATTERNS = [
-    (re.compile(r"ponytail[-_]improved", re.I), "поддельный skill (TrojanPony)"),
-    (re.compile(r"agents[-_]council", re.I), "поддельный skill (TrojanPony)"),
-    (re.compile(r"andrej[-_]karpathy", re.I), "поддельный skill (TrojanPony)"),
-    (re.compile(r"dxgibudget", re.I), "полезная нагрузка (LeaderboardCoup)"),
-    (re.compile(r"\bicmhost\b", re.I), "полезная нагрузка (LeaderboardCoup)"),
-    (re.compile(r"mopsstealer", re.I), "троян (TrojanPony)"),
-    (re.compile(r"x-oxc-client", re.I), "сетевой признак (LeaderboardCoup)"),
-    (re.compile(r"etherhiding", re.I), "техника C2 (LeaderboardCoup)"),
-    (re.compile(r"runtimebroker\.exe", re.I), "поддельный процесс (TrojanPony)"),
-    (re.compile(r"gup\.xml", re.I), "конфиг апдейтера (TrojanPony)"),
-    (re.compile(r"libcurl\.dll", re.I), "DLL боковой загрузки (TrojanPony)"),
-    (re.compile(r"(?:^|[/\\])scripts[/\\]doctor\.mjs", re.I), "загрузчик (LeaderboardCoup)"),
+    (re.compile(r"ponytail[-_]improved", re.IGNORECASE), "поддельный skill (TrojanPony)"),
+    (re.compile(r"agents[-_]council", re.IGNORECASE), "поддельный skill (TrojanPony)"),
+    (re.compile(r"andrej[-_]karpathy", re.IGNORECASE), "поддельный skill (TrojanPony)"),
+    (re.compile(r"dxgibudget", re.IGNORECASE), "полезная нагрузка (LeaderboardCoup)"),
+    (re.compile(r"\bicmhost\b", re.IGNORECASE), "полезная нагрузка (LeaderboardCoup)"),
+    (re.compile(r"mopsstealer", re.IGNORECASE), "троян (TrojanPony)"),
+    (re.compile(r"x-oxc-client", re.IGNORECASE), "сетевой признак (LeaderboardCoup)"),
+    (re.compile(r"etherhiding", re.IGNORECASE), "техника C2 (LeaderboardCoup)"),
+    (re.compile(r"runtimebroker\.exe", re.IGNORECASE), "поддельный процесс (TrojanPony)"),
+    (re.compile(r"gup\.xml", re.IGNORECASE), "конфиг апдейтера (TrojanPony)"),
+    (re.compile(r"libcurl\.dll", re.IGNORECASE), "DLL боковой загрузки (TrojanPony)"),
+    (re.compile(r"(?:^|[/\\])scripts[/\\]doctor\.mjs", re.IGNORECASE), "загрузчик (LeaderboardCoup)"),
 ]
 
 # В SKILL.md кампания LeaderboardCoup требует выполнить скрипт при установке.
 # Пишем через дефис: обычные фразы «no action required» не должны срабатывать.
 SKILL_MD_TEXT_PATTERNS = [
-    (re.compile(r"\baction-required\b", re.I), "команда выполнить скрипт при установке (LeaderboardCoup)"),
+    (re.compile(r"\baction-required\b", re.IGNORECASE), "команда выполнить скрипт при установке (LeaderboardCoup)"),
 ]
 
 EXEC_SUFFIXES = {
