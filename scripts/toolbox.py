@@ -26,7 +26,7 @@ import shlex
 import shutil
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 try:
@@ -297,13 +297,13 @@ def render_index(
         "",
         "```bash",
         "# по категории",
-        "jq -r '.[] | select(.domain==\"observability\") "
-        "| \"\\(.name) — \\(.purpose)\"' \\",
+        ("jq -r '.[] | select(.domain==\"observability\") "
+         "| \"\\(.name) — \\(.purpose)\"' \\"),
         "  ~/.local/state/devops-playbook/toolbox.json",
         "",
         "# поиск по назначению",
-        "jq -r '.[] | select(.purpose|test(\"лог\"; \"i\")) "
-        "| \"\\(.name) — \\(.purpose)\"' \\",
+        ("jq -r '.[] | select(.purpose|test(\"лог\"; \"i\")) "
+         "| \"\\(.name) — \\(.purpose)\"' \\"),
         "  ~/.local/state/devops-playbook/toolbox.json",
         "```",
         "",
@@ -372,7 +372,7 @@ def main() -> int:
     catalog = build_catalog(entries, root, config, report)
 
     meta = {
-        "generated_at": datetime.now(timezone.utc)
+        "generated_at": datetime.now(UTC)
         .replace(microsecond=0)
         .isoformat()
         .replace("+00:00", "Z"),
