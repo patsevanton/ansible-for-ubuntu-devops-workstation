@@ -31,7 +31,7 @@ Ansible-плейбук, который превращает чистую Ubuntu-
 sudo apt update
 sudo apt install -y ansible-core python3-apt
 
-# 2. Секреты LLM-провайдеров для Bifrost (polza.ai и aitunnel.ru)
+# 2. Секреты LLM-провайдеров для Bifrost (polza.ai и routerai.ru)
 cd ansible-for-ubuntu-devops-workstation
 cp vars/secrets.yml.example vars/secrets.yml
 chmod 600 vars/secrets.yml
@@ -1282,7 +1282,7 @@ netbird-ui                      # графический клиент
 `roles/guardrails/defaults/main.yml`.
 
 Цепочка целиком: opencode → guardrails (`127.0.0.1:8080/v1`) → Bifrost
-(`127.0.0.1:8081`) → polza.ai, при ошибках polza — aitunnel.ru. Маскирование
+(`127.0.0.1:8081`) → polza.ai, при ошибках polza — routerai.ru. Маскирование
 PII и секретов происходит до шлюза, поэтому провайдер видит только
 плейсхолдеры. Upstream у контейнера один — Bifrost, поэтому второй провайдер
 не требует второго инстанса прокси: маршрутизацию и fallback решает шлюз.
@@ -1359,7 +1359,7 @@ sudo systemctl restart guardrails-llm-filter
 
 ---
 
-## Bifrost (LLM-шлюз: polza.ai и fallback на aitunnel.ru)
+## Bifrost (LLM-шлюз: polza.ai и fallback на routerai.ru)
 
 Роль `ai_tools` ставит `bifrost-http` и системный юнит `bifrost.service`.
 Шлюз слушает `127.0.0.1:8081`, состояние — `/var/lib/bifrost`. Через него
@@ -1374,9 +1374,9 @@ sudo systemctl restart guardrails-llm-filter
   поэтому `config_store.enabled: true`, но `source_of_truth: config.json` —
   при старте побеждает файл, правки через web UI не переживают перезапуск.
   Изменения — через `roles/ai_tools/defaults/main.yml` и перезапуск сервиса.
-- **Провайдеры** `polza` и `aitunnel` — OpenAI-совместимые custom providers
+- **Провайдеры** `polza` и `routerai` — OpenAI-совместимые custom providers
   (`base_provider_type: openai`) с base URL `https://polza.ai/api` и
-  `https://api.aitunnel.ru`. Путь `/v1/chat/completions` Bifrost дописывает
+  `https://routerai.ru/api`. Путь `/v1/chat/completions` Bifrost дописывает
   сам, поэтому `/v1` в base URL не входит.
 - **Маршрутизация**: два правила, приоритет задаёт порядок (в одном scope
   priority уникален, иначе Bifrost пропускает второе правило):
@@ -1384,12 +1384,12 @@ sudo systemctl restart guardrails-llm-filter
     `cel_expression: 'model == "deepseek-v4.1-flash-1214" ||
     model == "deepseek/deepseek-v4.1-flash-1214"'` (логическое имя клиента
     и реальный id polza): target `polza`, fallback-цепочка `polza` с моделью
-    `deepseek/deepseek-v4.1-flash-1017`, затем `aitunnel` с
-    `deepseek-v4.1-flash-1017`. Так дефолтная модель клиента при
+    `deepseek/deepseek-v4.1-flash-1017`, затем `routerai` с
+    `deepseek/deepseek-v4.1-flash-1017`. Так дефолтная модель клиента при
     503/model_access/retired model у провайдера уходит в 1017.
-  - `polza-with-aitunnel-fallback` (priority 10) — общее правило
+  - `polza-with-routerai-fallback` (priority 10) — общее правило
     `cel_expression: "true"`, target `polza` (вес 1.0) и
-    `fallbacks: ["aitunnel/"]`. Запись `aitunnel/` сохраняет входящее имя
+    `fallbacks: ["routerai/"]`. Запись `routerai/` сохраняет входящее имя
     модели; fallback срабатывает на ошибку провайдера — 5xx, 429, таймаут,
     сеть, неверный ключ. Ошибку самого запроса (400) он не перекрывает:
     другой провайдер её не исправит.
@@ -1402,11 +1402,11 @@ sudo systemctl restart guardrails-llm-filter
   bifrost_models:
     deepseek-v4.1-flash-1017:
       polza: deepseek/deepseek-v4.1-flash-1017
-      aitunnel: deepseek-v4.1-flash-1017
+      routerai: deepseek/deepseek-v4.1-flash-1017
   ```
 
 - **Ключи** в `config.json` не попадают: там ссылки `env.POLZA_API_KEY` и
-  `env.AITUNNEL_API_KEY`. Значения — в `/etc/bifrost/bifrost.env` (владелец
+  `env.ROUTERAI_API_KEY`. Значения — в `/etc/bifrost/bifrost.env` (владелец
   `bifrost`, права `0600`), файл собирается из `vars/secrets.yml` с
   `no_log: true`.
 
@@ -1415,7 +1415,7 @@ sudo systemctl restart guardrails-llm-filter
 ```bash
 cp vars/secrets.yml.example vars/secrets.yml
 chmod 600 vars/secrets.yml
-$EDITOR vars/secrets.yml   # polza_api_key, aitunnel_api_key
+$EDITOR vars/secrets.yml   # polza_api_key, routerai_api_key
 ```
 
 `vars/secrets.yml` в `.gitignore`. Если файла нет или ключи пустые, роль
@@ -1483,7 +1483,7 @@ curl -s http://127.0.0.1:8080/v1/chat/completions \
 Fallback проверяется так: временно
 испортить `polza_api_key` в `vars/secrets.yml`, прогнать
 `ansible-playbook -K playbook.yml --tags ai-tools`, повторить запрос —
-ответ должен прийти, а в логах быть `aitunnel`.
+ответ должен прийти, а в логах быть `routerai`.
 
 Модельный fallback 1214 → 1017 виден на том же ответе: если 1214 у
 провайдера недоступна, запрос с `"model":"deepseek-v4.1-flash-1214"`
@@ -2516,7 +2516,7 @@ coding-агентов — в роль `ide`.
   `StateDirectory` → `/var/lib/bifrost`, `EnvironmentFile` →
   `/etc/bifrost/bifrost.env`), включает автозапуск и ждёт `/health`.
   Сервис слушает `127.0.0.1:8081` (8080 занят guardrails-llm-filter).
-  Провайдеры `polza` и `aitunnel`, правило fallback и aliases моделей
+  Провайдеры `polza` и `routerai`, правило fallback и aliases моделей
   описаны декларативно в `config.json` (шаблон
   `roles/ai_tools/templates/bifrost-config.json.j2`); файл синхронизируется
   с SQLite `config.db` и остаётся источником истины. Ключи — только
@@ -2591,7 +2591,7 @@ mcpc close @<сессия>         # закрыть сессию
   `opencodeModel: "inherit"`. Имя провайдера должно совпадать с ключом в
   `"providers"` файла `opencode.jsonc`; трафик идёт через guardrails →
   Bifrost → polza.ai. Без этой пары плагин не делает сводки, а с `inherit`
-  берёт модель текущей сессии, поэтому маппинг имён polza↔aitunnel не нужен.
+  берёт модель текущей сессии, поэтому маппинг имён polza↔routerai не нужен.
 
 Модель скачивается заранее задачей плейбука (через `transformers` из
 npm-кэша плагина), чтобы первый поиск не ждал загрузку. Замер на 50 фактах и

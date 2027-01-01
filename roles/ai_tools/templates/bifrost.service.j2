@@ -16,7 +16,7 @@ Group={{ bifrost_user }}
 # Каталог создаёт systemd и сам выставляет владельца.
 StateDirectory={{ bifrost_state_dir | basename }}
 # Ключи провайдеров лежат только здесь; в config.json стоят ссылки
-# env.POLZA_API_KEY / env.AITUNNEL_API_KEY.
+# env.POLZA_API_KEY / env.ROUTERAI_API_KEY.
 EnvironmentFile={{ bifrost_env_file }}
 ExecStart={{ bifrost_bin }} -app-dir {{ bifrost_state_dir }} -host {{ bifrost_host }} -port {{ bifrost_port }} -log-style json
 Restart=always

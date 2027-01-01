@@ -132,7 +132,7 @@ sentry_asset: sentry-linux-x64.gz
 # (шаблон bifrost-config.json.j2): при старте файл синхронизируется с SQLite
 # и остаётся источником истины (source_of_truth: config.json), поэтому правки
 # через web UI не переживают перезапуск. Ключи в файл не попадают: в config.json
-# стоят ссылки env.POLZA_API_KEY / env.AITUNNEL_API_KEY, значения приходят
+# стоят ссылки env.POLZA_API_KEY / env.ROUTERAI_API_KEY, значения приходят
 # из /etc/bifrost/bifrost.env (0600), который шаблонится из vars/secrets.yml.
 #
 # config_store включён вынужденно: в текущем Bifrost правила маршрутизации
@@ -160,7 +160,7 @@ bifrost_health_url: "http://{{ bifrost_host }}:{{ bifrost_port }}/health"
 
 # --- Bifrost: провайдеры и маршрутизация ------------------------------------
 # Цепочка: клиент → guardrails (127.0.0.1:8080) → Bifrost (127.0.0.1:8081) →
-# polza.ai, при ошибке polza — aitunnel.ru.
+# polza.ai, при ошибке polza — routerai.ru.
 #
 # Оба провайдера OpenAI-совместимые, поэтому описаны как custom providers:
 # base_provider_type=openai и свой base_url. Bifrost для openai-base сам
@@ -173,9 +173,9 @@ bifrost_config_file: "{{ bifrost_state_dir }}/config.json"
 bifrost_config_db: "{{ bifrost_state_dir }}/config.db"
 
 bifrost_polza_base_url: https://polza.ai/api
-bifrost_aitunnel_base_url: https://api.aitunnel.ru
+bifrost_routerai_base_url: https://routerai.ru/api
 bifrost_primary_provider: polza
-bifrost_fallback_provider: aitunnel
+bifrost_fallback_provider: routerai
 
 # Модель по умолчанию (клиент opencode просит её у шлюза) и модель отката:
 # если 1214 недоступна у провайдера (503, model_access, retired model),
@@ -185,45 +185,46 @@ bifrost_fallback_provider: aitunnel
 bifrost_default_model: deepseek-v4.1-flash-1214
 bifrost_fallback_model: deepseek-v4.1-flash-1017
 
-# Имена моделей у провайдеров различаются: polza использует id вида
-# <провайдер>/<модель>, aitunnel — короткий id. Клиент (opencode) шлёт
-# логическое имя, а Bifrost переводит его через aliases на ключе провайдера.
-# Новую модель добавляйте сюда одной записью: ключ — имя в клиенте.
+# Имена моделей у провайдеров различаются: polza и routerai используют id
+# вида <провайдер>/<модель> (в routerai — как в каталоге /api/v1/models).
+# Клиент (opencode) шлёт логическое имя, а Bifrost переводит его через aliases
+# на ключе провайдера. Новую модель добавляйте сюда одной записью: ключ —
+# имя в клиенте.
 bifrost_models:
   deepseek-v4.1-flash-1017:
     polza: deepseek/deepseek-v4.1-flash-1017
-    aitunnel: deepseek-v4.1-flash-1017
+    routerai: deepseek/deepseek-v4.1-flash-1017
   deepseek-v4.1-flash-1214:
     polza: deepseek/deepseek-v4.1-flash-1214
-    aitunnel: deepseek-v4.1-flash-1214
+    routerai: deepseek/deepseek-v4.1-flash-1214
   minimax-m4:
     polza: minimax/minimax-m4
-    aitunnel: minimax-m4
+    routerai: minimax/minimax-m4
   ergo-1.0:
     polza: amazon/ergo-1.0
-    aitunnel: ergo-1.0
+    routerai: amazon/ergo-1.0
   gemini-helium:
     polza: google/gemini-helium
-    aitunnel: gemini-helium
+    routerai: google/gemini-helium
   gemini-4-hydrogen:
     polza: google/gemini-4-hydrogen
-    aitunnel: gemini-4-hydrogen
+    routerai: google/gemini-4-hydrogen
   glm-5.4:
     polza: z-ai/glm-5.4
-    aitunnel: glm-5.4
+    routerai: z-ai/glm-5.4
 
 bifrost_polza_aliases: >-
   {{ dict(bifrost_models.keys() | list
           | zip(bifrost_models.values() | map(attribute='polza'))) }}
-bifrost_aitunnel_aliases: >-
+bifrost_routerai_aliases: >-
   {{ dict(bifrost_models.keys() | list
-          | zip(bifrost_models.values() | map(attribute='aitunnel'))) }}
+          | zip(bifrost_models.values() | map(attribute='routerai'))) }}
 
 # Правило маршрутизации: 100% запросов идут в polza, при ошибке провайдера
-# (5xx, 429, таймаут, сеть, неверный ключ) Bifrost повторяет запрос в aitunnel.
+# (5xx, 429, таймаут, сеть, неверный ключ) Bifrost повторяет запрос в routerai.
 # Ошибку самого запроса (400) fallback не перекрывает: другой провайдер её
 # не исправит.
-bifrost_routing_rule_id: polza-with-aitunnel-fallback
+bifrost_routing_rule_id: polza-with-routerai-fallback
 
 bifrost_config:
   "$schema": https://www.getbifrost.ai/schema
@@ -257,15 +258,15 @@ bifrost_config:
             weight: 1.0
         # Fallback с явной моделью: 1214 бывает недоступна у провайдера
         # (503, model_access, retired model), тогда тот же запрос уходит
-        # в 1017 — сначала в polza, затем в aitunnel. В fallback указаны
+        # в 1017 — сначала в polza, затем в routerai. В fallback указаны
         # реальные id провайдеров, alias для них уже не нужен.
         fallbacks:
           - provider: "{{ bifrost_primary_provider }}"
             model: "{{ bifrost_models[bifrost_fallback_model].polza }}"
           - provider: "{{ bifrost_fallback_provider }}"
-            model: "{{ bifrost_models[bifrost_fallback_model].aitunnel }}"
+            model: "{{ bifrost_models[bifrost_fallback_model].routerai }}"
       - id: "{{ bifrost_routing_rule_id }}"
-        name: "polza primary, aitunnel fallback"
+        name: "polza primary, routerai fallback"
         cel_expression: "true"
         priority: 10
         targets:
@@ -289,19 +290,19 @@ bifrost_config:
           models: ["*"]
           weight: 1.0
           aliases: "{{ bifrost_polza_aliases }}"
-    aitunnel:
+    routerai:
       custom_provider_config:
         base_provider_type: openai
       network_config:
-        base_url: "{{ bifrost_aitunnel_base_url }}"
+        base_url: "{{ bifrost_routerai_base_url }}"
         default_request_timeout_in_seconds: 300
         max_retries: 1
       keys:
-        - name: aitunnel-fallback
-          value: env.AITUNNEL_API_KEY
+        - name: routerai-fallback
+          value: env.ROUTERAI_API_KEY
           models: ["*"]
           weight: 1.0
-          aliases: "{{ bifrost_aitunnel_aliases }}"
+          aliases: "{{ bifrost_routerai_aliases }}"
   config_store:
     enabled: true
     type: sqlite

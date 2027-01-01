@@ -17,7 +17,7 @@
 # не поднимает governance.routing_rules. Файл при этом остаётся источником
 # истины (source_of_truth: config.json), поэтому правки через web UI не
 # переживают перезапуск. Ключи в файл не попадают: в config.json
-# стоят ссылки env.POLZA_API_KEY / env.AITUNNEL_API_KEY, значения приходят
+# стоят ссылки env.POLZA_API_KEY / env.ROUTERAI_API_KEY, значения приходят
 # из /etc/bifrost/bifrost.env (0600) — он шаблонится из vars/secrets.yml.
 # Юнит слушает {{ bifrost_host }}:{{ bifrost_port }} (8080 занят
 # guardrails-llm-filter), состояние — в {{ bifrost_state_dir }}.
@@ -37,7 +37,7 @@
       - bifrost_secrets_stat.stat.exists
     fail_msg: >-
       Нет файла {{ bifrost_secrets_file }}. Скопируйте vars/secrets.yml.example
-      в vars/secrets.yml и впишите polza_api_key и aitunnel_api_key.
+      в vars/secrets.yml и впишите polza_api_key и routerai_api_key.
     quiet: true
 
 - name: Прочитать секреты провайдеров LLM
@@ -45,14 +45,14 @@
     file: "{{ bifrost_secrets_file }}"
     name: bifrost_secrets
 
-- name: Проверить, что ключи polza и aitunnel заданы
+- name: Проверить, что ключи polza и routerai заданы
   ansible.builtin.assert:
     that:
       - bifrost_secrets.polza_api_key | default('') | length > 0
-      - bifrost_secrets.aitunnel_api_key | default('') | length > 0
+      - bifrost_secrets.routerai_api_key | default('') | length > 0
     fail_msg: >-
-      В {{ bifrost_secrets_file }} пустые polza_api_key или aitunnel_api_key;
-      впишите ключи из личных кабинетов polza.ai и aitunnel.ru.
+      В {{ bifrost_secrets_file }} пустые polza_api_key или routerai_api_key;
+      впишите ключи из личных кабинетов polza.ai и routerai.ru.
     quiet: true
 
 - name: Проверить, установлен ли bifrost
