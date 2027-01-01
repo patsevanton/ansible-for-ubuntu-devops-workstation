@@ -26,6 +26,10 @@
 # onefetch — сводка по репозиторию: языки, строки кода, лицензия, авторы.
 # git-sizer в apt (base_packages), а git-fame — в git_pipx_apps ниже.
 # ============================================================================
+
+# Каталог репозитория плейбука: в нём роль включает git-хук pre-commit.
+git_repo_dir: "{{ playbook_dir }}"
+
 git_binaries:
   - name: gh
     source: github

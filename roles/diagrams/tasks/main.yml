@@ -1,0 +1,86 @@
+---
+# ============================================================================
+# Роль diagrams: системные зависимости для SVG и Agent Skills svg-diagram и
+# clean-diagrams.
+#
+# Идемпотентность: исходники skills клонируются только при отсутствии
+# каталога источника; копирование в ~/.agents/skills идёт по содержимому.
+# Обновление — удалить каталог источника в {{ diagrams_sources_dir }} и
+# прогнать роль заново.
+# ============================================================================
+
+- name: Установить системные пакеты для SVG и скриптов clean-diagrams
+  become: true
+  ansible.builtin.apt:
+    name: "{{ diagrams_apt_packages }}"
+    state: present
+
+- name: Создать каталог исходников skills
+  ansible.builtin.file:
+    path: "{{ diagrams_sources_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Проверить наличие исходников svg-diagram
+  ansible.builtin.stat:
+    path: "{{ diagrams_sources_dir }}/svg-diagram"
+  register: diagrams_svg_source
+
+- name: Проверить наличие исходников clean-diagrams
+  ansible.builtin.stat:
+    path: "{{ diagrams_sources_dir }}/clean-diagrams"
+  register: diagrams_clean_source
+
+# Клонируем только при отсутствии каталога: version: HEAD относится к
+# содержимому свежего клона, а не к каждому прогону.
+- name: Склонировать исходники svg-diagram  # noqa: latest[git]
+  ansible.builtin.git:
+    repo: "{{ diagrams_svg_repo }}"
+    dest: "{{ diagrams_sources_dir }}/svg-diagram"
+    version: HEAD
+    depth: 1
+  when: not diagrams_svg_source.stat.exists
+
+- name: Склонировать исходники clean-diagrams  # noqa: latest[git]
+  ansible.builtin.git:
+    repo: "{{ diagrams_clean_repo }}"
+    dest: "{{ diagrams_sources_dir }}/clean-diagrams"
+    version: HEAD
+    depth: 1
+  when: not diagrams_clean_source.stat.exists
+
+- name: Создать каталоги Agent Skills
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ diagrams_skills_dir }}"
+    - "{{ diagrams_skills_dir }}/svg-diagram/scripts"
+
+- name: Установить skill svg-diagram
+  ansible.builtin.copy:
+    src: "{{ diagrams_sources_dir }}/svg-diagram/skills/svg-diagram/"
+    dest: "{{ diagrams_skills_dir }}/svg-diagram/"
+    remote_src: true
+    mode: preserve
+  when: not ansible_check_mode or diagrams_svg_source.stat.exists
+
+- name: Установить скрипты svg-diagram рядом с SKILL.md
+  ansible.builtin.copy:
+    src: "{{ diagrams_sources_dir }}/svg-diagram/scripts/{{ item }}"
+    dest: "{{ diagrams_skills_dir }}/svg-diagram/scripts/{{ item }}"
+    remote_src: true
+    mode: preserve
+  loop: "{{ diagrams_svg_scripts }}"
+  loop_control:
+    label: "{{ item }}"
+  when: not ansible_check_mode or diagrams_svg_source.stat.exists
+
+- name: Установить skill clean-diagrams целиком
+  ansible.builtin.copy:
+    src: "{{ diagrams_sources_dir }}/clean-diagrams/skills/clean-diagrams/"
+    dest: "{{ diagrams_skills_dir }}/clean-diagrams/"
+    remote_src: true
+    mode: preserve
+  when: not ansible_check_mode or diagrams_clean_source.stat.exists
