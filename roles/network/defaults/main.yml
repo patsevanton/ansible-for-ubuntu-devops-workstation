@@ -298,12 +298,13 @@ network_binaries:
     archive: tar
     member: buf/bin/buf
   # tcping — `ping` поверх TCP-порта: проверяет доступность хоста:порта по
-  # установлению соединения (когда ICMP закрыт). Статический тарболл
-  # tcping-linux-amd64-static.tar.gz, бинарник tcping в корне.
+  # установлению соединения (когда ICMP закрыт). Тарболл
+  # tcping-linux-amd64.tar.gz (с v3.0.0 суффикс -static убран),
+  # бинарник tcping в корне.
   - name: tcping
     source: github
     repo: pouriyajamshidi/tcping
-    url: "https://github.com/pouriyajamshidi/tcping/releases/download/{tag}/tcping-linux-amd64-static.tar.gz"
+    url: "https://github.com/pouriyajamshidi/tcping/releases/download/{tag}/tcping-linux-amd64.tar.gz"
     archive: tar
     member: tcping
   # doggo — DNS-клиент с человекочитаемым цветным выводом (живой аналог
