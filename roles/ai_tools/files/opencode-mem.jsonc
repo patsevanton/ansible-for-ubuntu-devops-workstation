@@ -15,7 +15,7 @@
   // Авто-захват: пара обязательна, иначе плагин не делает сводки.
   // Провайдер — ключ из "providers" в opencode.jsonc; трафик идёт через
   // guardrails → Bifrost → polza.ai. "inherit" — сводку делает модель
-  // текущей сессии, поэтому маппинг имён polza↔aitunnel не нужен.
+  // текущей сессии, поэтому маппинг имён polza↔routerai не нужен.
   "opencodeProvider": "bifrost",
   "opencodeModel": "inherit"
 }
